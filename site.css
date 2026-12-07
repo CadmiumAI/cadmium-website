@@ -1040,13 +1040,68 @@ h2{font-weight:700;letter-spacing:-.018em}
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent),linear-gradient(0deg,transparent,#000 12%,#000 88%,transparent);
   -webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent),linear-gradient(0deg,transparent,#000 12%,#000 88%,transparent);mask-composite:intersect}
 
-/* Phase panels: the photo is the panel's backdrop, dimmed and fading into it. */
+/* Phase panels: one photo layer behind every panel, dimmed, fading into it.
+   Loaded up front and crossfaded, so switching phases never resizes or reloads it. */
 .lc-panels{position:relative;overflow:hidden}
-.lc-panel .lc-photo{position:absolute;inset:0;width:100%;height:100%;margin:0;border-radius:0;object-fit:cover;object-position:center 70%;
-  mix-blend-mode:multiply;opacity:.22;filter:grayscale(.7) contrast(1.05) brightness(1.12);pointer-events:none;
+.lc-bgs{position:absolute;inset:0;pointer-events:none;
   -webkit-mask-image:linear-gradient(90deg,#000 0%,rgba(0,0,0,.6) 26%,transparent 52%);mask-image:linear-gradient(90deg,#000 0%,rgba(0,0,0,.6) 26%,transparent 52%)}
-.lc-panel .lc-col{position:relative;z-index:1}
-.lc-panel .lc-col:first-child{position:static}
-.lc-panel .lc-col:first-child > :not(.lc-photo){position:relative;z-index:1}
-.lc-panel .lc-col:first-child h3{margin-top:4px}
-@media (max-width:960px){.lc-panel .lc-photo{-webkit-mask-image:linear-gradient(180deg,#000,transparent 55%);mask-image:linear-gradient(180deg,#000,transparent 55%)}}
+.lc-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 70%;
+  mix-blend-mode:multiply;filter:grayscale(.7) contrast(1.05) brightness(1.12);opacity:0;transition:opacity .45s ease}
+.lc-panels:has([data-panel="feed"]:not([hidden])) [data-bg="feed"],
+.lc-panels:has([data-panel="detailed"]:not([hidden])) [data-bg="detailed"],
+.lc-panels:has([data-panel="procurement"]:not([hidden])) [data-bg="procurement"],
+.lc-panels:has([data-panel="construction"]:not([hidden])) [data-bg="construction"]{opacity:.22}
+.lc-panel{position:relative;z-index:1}
+@media (max-width:960px){.lc-bgs{-webkit-mask-image:linear-gradient(180deg,#000,transparent 45%);mask-image:linear-gradient(180deg,#000,transparent 45%)}}
+
+/* P&ID demo: drawing and tables side by side, the whole lab inside one screen. */
+.pid-grid{grid-template-columns:minmax(0,1fr) minmax(360px,30%)}
+.pid-main canvas{width:auto;max-width:100%;max-height:calc(100svh - 290px);margin-inline:auto}
+.pid-main{background:var(--d-bg)}
+.pid-side{position:relative;padding:0}
+.pid-side-in{position:absolute;inset:0;display:flex;flex-direction:column;min-height:0}
+.pid-ctrl{flex:none;display:flex;flex-direction:column;gap:10px;padding:12px 14px;border-bottom:1px solid var(--d-line)}
+.pid-ctrl-row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px}
+.pid-sliders{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 12px}
+.pid-sliders .slider{margin:0;font-size:12px}
+.tiles--4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.tiles--4 .tile{padding:6px 7px}
+.tiles--4 .tile b{font-size:16px}
+.tiles--4 .tile span{font-size:10.5px;line-height:1.3}
+.pid-side .pid-tables{flex:1;min-height:0;overflow:auto;display:block;border-top:0}
+.pid-side .pid-tables > div{max-height:none;overflow:visible;padding:10px 14px}
+.pid-side .pid-tables > div + div{border-left:0;border-top:1px solid var(--d-line)}
+.pid-side .pid-open{margin:0 14px 12px}
+@media (max-width:900px){
+  .pid-grid{grid-template-columns:minmax(0,1fr)}
+  .pid-main{border-right:0}
+  .pid-main canvas{max-height:none;width:100%}
+  .pid-side-in{position:static}
+  .pid-side .pid-tables{max-height:420px}
+}
+
+/* File-type icons, as in the deck. */
+.fset{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.fi{display:block;width:30px;height:37.5px;flex:none;filter:drop-shadow(0 1px 1.5px rgba(15,23,42,.14))}
+.ltable--files td{vertical-align:middle}
+.farrow-td{width:52px;padding-inline:4px}
+.farrow{display:block;width:44px;height:11px;fill:none;stroke:var(--ink-3);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.notes3 .fset{margin-top:6px}
+.fi{width:36px;height:45px}
+
+/* Home walkthrough on a dark band, so the clips sit on the page with no frame. */
+.walk--dark{background:var(--d-bg);color:var(--d-ink);padding-bottom:clamp(20px,3vw,40px)}
+.walk--dark .eyebrow{color:var(--d-ink-3)} .walk--dark .eyebrow::after{background:var(--d-line)}
+.walk--dark h2{color:#fff}
+.walk--dark .walk-bar{background:rgba(11,16,32,.92);backdrop-filter:blur(8px);border-color:var(--d-line)}
+.walk--dark .walk-bar a{color:var(--d-ink-3)} .walk--dark .walk-bar a:hover{color:#fff}
+.walk--dark .walk-bar a.on{background:var(--d-panel-2);color:#fff;box-shadow:0 0 0 1px var(--d-line-2)}
+.walk--dark .walk-step{border-color:var(--d-line)}
+.walk--dark .walk-k{color:var(--d-ink-3)}
+.walk--dark .walk-copy h3{color:#fff}
+.walk--dark .walk-copy p{color:var(--d-ink-2)}
+.walk--dark .walk-facts{border-color:var(--d-line)}
+.walk--dark .walk-facts div b{color:#fff} .walk--dark .walk-facts div span{color:var(--d-ink-3)}
+.walk--dark .walk-copy a{color:var(--bp-400)}
+.ba-card{margin:0;border-radius:10px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.ba-card .ba{border-radius:0}

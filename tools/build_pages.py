@@ -245,8 +245,12 @@ def bare(name, alt, kind='dark', poster=True):
     po = f' poster="{R}assets/product/{name}-poster.jpg"' if poster else ''
     return f'<figure class="clip-bare clip-bare--{kind}"><video data-auto preload="none" muted loop playsinline{po} aria-label="{alt}"><source src="{R}assets/product/{name}.mp4" type="video/mp4" /></video></figure>'
 
-def ba(before, after, lt, rt, label, right, alt_b, alt_a, start=50, dark=False, cap=''):
+def ba(before, after, lt, rt, label, right, alt_b, alt_a, start=50, dark=False, cap='', bare_frame=False):
     c = f'<p class="vp-cap">{cap}</p>' if cap else ''
+    if bare_frame:
+        return f'''<figure class="ba-card"><div class="ba"><img src="{R}assets/{before}" alt="{alt_b}" loading="lazy" /><img src="{R}assets/{after}" alt="{alt_a}" loading="lazy" />
+        <span class="ba-tag ba-tag--l">{lt}</span><span class="ba-tag ba-tag--r">{rt}</span>
+        <input type="range" min="0" max="100" step="0.5" value="{start}" aria-label="Slide to compare {lt.lower()} with {rt}" />{KNOB}</div></figure>{c}'''
     return f'''<figure class="viewport"><figcaption class="vp-label"><b>{label}</b><span>{right}</span></figcaption>
       <div class="ba{' ba--dark' if dark else ''}"><img src="{R}assets/{before}" alt="{alt_b}" loading="lazy" /><img src="{R}assets/{after}" alt="{alt_a}" loading="lazy" />
         <span class="ba-tag ba-tag--l">{lt}</span><span class="ba-tag ba-tag--r">{rt}</span>
@@ -287,8 +291,15 @@ def mod_cards(skip=None):
     return f'<div class="mods">{cards}</div>'
 
 # ── files in, files out ─────────────────────────────────────────────────
+ICONS = json.load(open('tools/file_icons.json'))
 def chips(s, out=False):
-    return ''.join(f'<span class="fmt{" fmt--out" if out else ""}">{x}</span>' for x in s.split())
+    def one(x):
+        name = x.replace('&nbsp;', ' ')
+        if name in ICONS:
+            return f'<svg class="fi" viewBox="0 0 40 50" role="img" aria-label="{name}">{ICONS[name]}</svg>'
+        return f'<span class="fmt{" fmt--out" if out else ""}">{x}</span>'
+    return '<span class="fset">' + ''.join(one(x) for x in s.split()) + '</span>'
+ARROW = '<svg class="farrow" viewBox="0 0 64 16" aria-hidden="true"><path d="M0 8h58M51 2l7 6-7 6"/></svg>'
 FILES = [
  ('pid', 'PDF DWG', 'XLSX CSV', 'Excel'),
  ('gad', 'DGN DWG DXF', 'DGN DWG DXF PDF', 'MicroStation, AutoCAD'),
@@ -297,8 +308,8 @@ FILES = [
  ('equip', 'PDF DWG', 'Plant&nbsp;3D E3D S3D STEP IGES', 'Your design tool'),
 ]
 def files_table():
-    rows = ''.join(f'<tr><td><span class="mod-k">{MOD[k][3]}</span>{MOD[k][2]}</td><td>{chips(a)}</td><td>{chips(b, True)}</td><td>{c}</td></tr>' for k, a, b, c in FILES)
-    return f'<div class="table-wrap"><table class="ltable ltable--files"><thead><tr><th>Module</th><th>You upload</th><th>You download</th><th>Opens in</th></tr></thead><tbody>{rows}</tbody></table></div>'
+    rows = ''.join(f'<tr><td><span class="mod-k">{MOD[k][3]}</span>{MOD[k][2]}</td><td>{chips(a)}</td><td class="farrow-td">{ARROW}</td><td>{chips(b, True)}</td><td>{c}</td></tr>' for k, a, b, c in FILES)
+    return f'<div class="table-wrap"><table class="ltable ltable--files"><thead><tr><th>Module</th><th>You upload</th><th></th><th>You download</th><th>Opens in</th></tr></thead><tbody>{rows}</tbody></table></div>'
 
 FILES_BAND = f'''<section class="band" id="files">
   <div class="wrap">
@@ -358,11 +369,12 @@ def lifecycle():
             more = f'<a class="lc-more" href="{h2}">{n2} &rarr;</a>'
         out = ''.join(f'<div class="lc-out"><b>{a}</b><span>{b}</span></div>' for a, b in p['outcomes'])
         panels += f'''<div class="lc-panel" data-panel="{k}" hidden>
-          <div class="lc-col"><img class="lc-photo" src="assets/photos/{PHOTO_OF[k]}.jpg" alt="" loading="lazy" /><h3>{p["title"]}</h3><p>{p["lost"]}</p><a class="btn btn--primary btn--sm" href="phases/{k}/">See this phase</a></div>
+          <div class="lc-col"><h3>{p["title"]}</h3><p>{p["lost"]}</p><a class="btn btn--primary btn--sm" href="phases/{k}/">See this phase</a></div>
           <div class="lc-col"><h4>Deliverables</h4><ul>{rows}</ul></div>
           <div class="lc-col"><h4>Results</h4>{out}</div>
           <div class="lc-col"><h4>Modules used</h4><a class="lc-shot" href="{h1}"><img src="assets/{pic}" alt="" loading="lazy" /><span>{n1} &rarr;</span></a>{more}</div>
         </div>'''
+    bgs = ''.join(f'<img class="lc-bg" data-bg="{k}" src="assets/photos/{PHOTO_OF[k]}.jpg" alt="" decoding="async" />' for k in STAGES_ONLY)
     return f'''<section class="band" id="lifecycle">
   <div class="wrap">
     <p class="eyebrow">Across the project</p>
@@ -370,7 +382,7 @@ def lifecycle():
     <p class="lead lead--wide">Pick a phase to see the deliverables, where the hours go, and which modules take them off your team.</p>
     <div class="lc" id="lc" data-inview>
       <div class="lc-line" role="tablist" aria-label="Project phases">{btns}</div>
-      <div id="lcPanel" class="lc-panels" role="tabpanel">{panels}</div>
+      <div id="lcPanel" class="lc-panels" role="tabpanel"><div class="lc-bgs" aria-hidden="true">{bgs}</div>{panels}</div>
     </div>
     <p class="lc-note">The same phases apply to any project: <a href="phases/greenfield/">greenfield new builds &rarr;</a> &ensp; <a href="phases/brownfield/">brownfield and revamps &rarr;</a></p>
   </div>
@@ -408,22 +420,22 @@ WALK = [
  ('pid', 'P&amp;IDs', 'From a P&amp;ID set to the tag registers.',
   'Upload the set as one PDF or as DWG files. Cadmium reads every sheet, finds the line numbers, valves, instruments and equipment, works out which line each item sits on, and follows each line to where it starts and ends.',
   [('34 sheets', 'read in about 2 minutes'), ('4 registers', 'in one Excel workbook'), ('98%', 'tag accuracy on clean P&amp;IDs')],
-  lambda: clip('pnid', 'P&amp;ID tag extraction', 'PDF in &middot; Excel out', 'A P&amp;ID set is read sheet by sheet: lines traced in colour and tags boxed, then the line list fills in beside the drawing.', 'Select a row and the drawing opens at that tag. Anything that cannot be tied to a line goes on a review list.'),
+  lambda: bare('pnid', 'A P&amp;ID set is read sheet by sheet: lines traced in colour and tags boxed, then the line list fills in beside the drawing.'),
   'pid/', 'See P&amp;ID tag extraction'),
  ('gad', 'GA drawings', 'GA drawings, annotated and ready to issue.',
   'A GA exported from the design tool arrives with hundreds of labels piled on each other and on the piping. Cadmium moves them clear, removes the duplicates and chains the dimensions, and returns the drawing in its own format.',
   [('About 10 s', 'a sheet, including the preview'), ('DGN in, DGN out', 'only the annotation changes'), ('1:1 PDF', 'with your line weights')],
-  lambda: ba('product/gad-before.jpg', 'product/gad-after.jpg', 'As exported', 'Cadmium', 'GA drawing cleanup', 'Drag to compare', 'Part of a GA drawing as exported from the design tool, with line labels stacked on each other and on the piping.', 'The same part of the drawing after Cadmium: every label readable, each with a leader to its pipe.'),
+  lambda: ba('product/gad-before.jpg', 'product/gad-after.jpg', 'As exported', 'Cadmium', 'GA drawing cleanup', 'Drag to compare', 'Part of a GA drawing as exported from the design tool, with line labels stacked on each other and on the piping.', 'The same part of the drawing after Cadmium: every label readable, each with a leader to its pipe.', bare_frame=True),
   'gad/', 'See GA drawing cleanup'),
  ('iso', 'Isometrics', 'Stop redrawing your isometrics.',
   'A project needs hundreds of isometrics, and each one takes hours to clean up after it comes out of AutoCAD. Cadmium takes the 3D piping model to a finished, annotated isometric on your title block, with the bill of materials.',
   [('95%', 'less manual rework per isometric'), ('10 min', 'a sheet, including engineer review'), ('Native DWG', 'real CAD entities, editable')],
-  lambda: clip('iso', 'Piping isometrics', 'Model in &middot; DWG out', 'A 3D piping model turns into its centreline, then into a finished isometric with dimensions, tags and callouts.'),
+  lambda: bare('iso', 'A 3D piping model turns into its centreline, then into a finished isometric with dimensions, tags and callouts.'),
   'isometrics/', 'See piping isometrics'),
  ('lidar', 'Lidar scans', 'A lidar scan with every pipe, fitting and valve named.',
   'A scan of an existing plant arrives as millions of unlabelled points. Cadmium separates the piping from the floor, structure and handrails, and names each part: pipe, elbow, tee, reducer, flanged joint, support and valve.',
   [('3D segmentation', 'piping apart from steel and floor'), ('Every valve', 'with its type, size and stem direction'), ('Measured', 'between any two points you pick')],
-  lambda: clip('lidar', 'Lidar tagging', 'Point cloud in &middot; labelled parts out', 'A lidar scan of a pipe skid, coloured by part. Valves are clicked one by one and each gets a card with its type, size and operator, then the scan opens in Cadmium Studio with the counts.'),
+  lambda: bare('lidar', 'A lidar scan of a pipe skid, coloured by part. Valves are clicked one by one and each gets a card with its type, size and operator, then the scan opens in Cadmium Studio with the counts.', 'fade'),
   'lidar/', 'See lidar tagging'),
 ]
 def walk():
@@ -435,7 +447,7 @@ def walk():
         <div class="walk-copy"><span class="walk-k">Module {i+1} &middot; {MOD[k][2]}</span><h3>{h}</h3><p>{p}</p><div class="walk-facts">{fx}</div><a href="{href}">{cta} &rarr;</a></div>
         <div>{media()}</div>
       </article>'''
-    return f'''<section class="walk" id="walk">
+    return f'''<section class="walk walk--dark" id="walk">
   <div class="wrap"><p class="eyebrow">See them run</p><h2>Four modules, on real drawings and scans.</h2></div>
   <nav class="walk-bar" aria-label="Modules"><div class="wrap">{bar}</div></nav>
   <div class="wrap">{steps}</div>

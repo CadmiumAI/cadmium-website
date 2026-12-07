@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Lidar tagging — Cadmium</title>
+<meta name="description" content="Cadmium segments lidar scans of existing plants into pipes, elbows, tees, reducers, flanged joints, supports and valves, with each valve&rsquo;s type, size and stem direction." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@300;400;500;600;700;800&family=Fira+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../styles.css?v=13232731" />
+<link rel="stylesheet" href="../site.css?v=289279c5" />
+<link rel="icon" href="../cadmium-brand/favicon/favicon.svg" type="image/svg+xml" />
+<link rel="icon" href="../cadmium-brand/favicon/favicon.ico" sizes="any" />
+<link rel="apple-touch-icon" href="../cadmium-brand/favicon/favicon-180.png" sizes="180x180" />
+<meta name="color-scheme" content="light" />
+<meta name="theme-color" content="#E9F1FB" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://cadmium-ai.com/lidar/" />
+<meta property="og:title" content="Lidar tagging — Cadmium" />
+<meta property="og:description" content="Cadmium segments lidar scans of existing plants into pipes, elbows, tees, reducers, flanged joints, supports and valves, with each valve&rsquo;s type, size and stem direction." />
+<meta property="og:image" content="https://cadmium-ai.com/cadmium-brand/icon/cadmium-icon-1024.png" />
+<meta name="twitter:card" content="summary" />
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav" id="nav">
+  <div class="nav-inner wrap">
+    <a class="nav-brand" href="../" aria-label="Cadmium — home">
+      <img src="../cadmium-brand/icon/cadmium-icon.svg" alt="" width="30" height="30" />
+      <b>Cadmium</b>
+    </a>
+    <nav class="nav-links" id="navLinks" aria-label="Main">
+      <a class="nav-app-m" href="https://app.cadmium-ai.com"><svg class="nav-app-ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><path d="M1.5 5.5h13M6 5.5v8"/></svg>Sign in to Cadmium Studio</a>
+      <div class="nav-drop"><button class="nav-drop-btn is-current" type="button" aria-expanded="false">Modules</button><div class="nav-panel"><a href="../pid/"><b>P&amp;ID tag extraction</b><span>P&amp;IDs into tag registers</span></a><a href="../gad/"><b>GA drawing cleanup</b><span>GA labels cleared, same file back</span></a><a href="../isometrics/"><b>Piping isometrics</b><span>The 3D model to a finished sheet</span></a><a href="../lidar/" class="is-current" aria-current="page"><b>Lidar tagging</b><span>Every pipe, fitting and valve in a scan</span></a><a href="../equipment/"><b>Equipment 3D modelling</b><span>Vendor GAs to plant-ready models</span></a><a href="../3d-from-2d/"><b>3D from 2D</b><span>Models from plan and elevation</span></a><a href="../#yours"><b>Yours?</b><span>The next module is the task you choose</span></a></div></div>
+      <a href="../studio/">Studio</a>
+      <div class="nav-drop"><button class="nav-drop-btn" type="button" aria-expanded="false">Project phases</button><div class="nav-panel"><a href="../phases/feed/" class="has-ic"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="7.5" width="6" height="9" rx="2"/><path d="M8.5 12H11"/><circle cx="13.5" cy="12" r="2.5"/><path d="M16 12h2.5"/><path d="M18.5 5v14h3V5z"/></svg><b>Front-end engineering</b><span>Registers from the first P&amp;ID issue</span></a><a href="../phases/detailed/" class="has-ic"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20.5V4l16.5 16.5z"/><path d="M8 16.5v-4l4 4z"/><path d="M4 8h2M4 12h1.5M4 16h2"/></svg><b>Detailed engineering</b><span>Isometrics and GA drawings, ready to issue</span></a><a href="../phases/procurement/" class="has-ic"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6.5h12v10.5H2zM14 10h4l4 4v3h-8z"/><circle cx="7" cy="18" r="2" fill="var(--ic-bg,#fff)"/><circle cx="18" cy="18" r="2" fill="var(--ic-bg,#fff)"/></svg><b>Procurement</b><span>Valve lists and quantities from the drawings</span></a><a href="../phases/construction/" class="has-ic"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 18h19"/><path d="M4.5 18v-3a7.5 7.5 0 0 1 15 0v3"/><path d="M10 7.8V13M14 7.8V13"/></svg><b>Fabrication &amp; construction</b><span>The current drawing, on any device</span></a><em class="nav-sub">Project type</em><a href="../phases/greenfield/" class="has-ic"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21h12M12 21v-9"/><path d="M12 15c0-4-3-6.5-8-6.5 0 4 3 6.5 8 6.5z"/><path d="M12 12c0-4 3-7 8-7 0 4.5-3 7-8 7z"/></svg><b>Greenfield projects</b><span>Start a new build from the first issue</span></a><a href="../phases/brownfield/" class="has-ic"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V11.5l6 3.5v-3.5l6 3.5V4h5.5v17z"/><path d="M7 18h2M12 18h2"/></svg><b>Brownfield and revamps</b><span>Existing plants, from scans and old drawings</span></a></div></div>
+      <a href="../security/">Security</a>
+      <a href="../company/">Company</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="icon-btn nav-burger" id="navToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <a class="btn btn--ghost btn--sm nav-app" href="https://app.cadmium-ai.com" title="Cadmium Studio: sign in"><svg class="nav-app-ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><path d="M1.5 5.5h13M6 5.5v8"/></svg><span class="nav-app-t">Sign in</span></a>
+      <a class="btn btn--primary btn--sm" href="#contact">Start a pilot</a>
+    </div>
+  </div>
+</header>
+<main id="main">
+<section class="sub-hero has-photo" style="background-image:url('../assets/photos/refinery-dusk.jpg')"><div class="wrap">
+    <div class="sub-grid">
+      <div>
+        <p class="eyebrow">Lidar tagging</p>
+        <h1>A lidar scan with every pipe, fitting and valve named.</h1>
+        <p class="lead">A scan of an existing plant arrives as millions of unlabelled points. Cadmium separates the piping from the floor, structure and handrails, and names each part: pipe, elbow, tee, reducer, flanged joint, support and valve.</p>
+        <div class="hq-actions"><a class="btn btn--on-dark" href="#contact">Start a pilot</a><a class="btn btn--line-dark" href="https://app.cadmium-ai.com">Open Cadmium Studio</a></div>
+      </div>
+      <div><figure class="viewport viewport--clip"><figcaption class="vp-label"><b>Lidar tagging</b><span>Point cloud in &middot; labelled parts out</span></figcaption><video data-auto preload="none" muted loop playsinline poster="../assets/product/lidar-poster.jpg" aria-label="A lidar scan of a pipe skid, coloured by part, with valves clicked one by one and their details shown."><source src="../assets/product/lidar.mp4" type="video/mp4" /></video></figure></div>
+    </div>
+  </div></section>
+  <section class="proof proof--light"><div class="wrap proof-row proof-row--3"><div class="pf"><b>3D segmentation</b><span>piping separated from floor, structure and handrails</span></div><div class="pf"><b>Valve and fitting detection</b><span>each valve with its type, pipe size and stem direction</span></div><div class="pf"><b>Measured in the scan</b><span>the distance between any two points you pick</span></div></div></section>
+  <section class="band"><div class="wrap">
+    <p class="eyebrow">What it finds</p>
+    <h2>Millions of points, each with a name.</h2>
+    <p class="lead lead--wide">Every point in the scan is given a part. Switch between the scan&rsquo;s own colours and the parts, pick a valve to see what it is, or measure between two points.</p>
+    <div class="pics2">
+      <figure class="viewport  zoomable" tabindex="0"><figcaption class="vp-label"><b>In scan colour</b><span>A lever valve on a 5-inch pipe</span></figcaption><img class="vp-media" src="../assets/product/lidar-scan.jpg" alt="A lidar scan in its own colours, with one lever valve and its pipe highlighted in yellow." loading="lazy" /></figure>
+      <figure class="viewport  zoomable" tabindex="0"><figcaption class="vp-label"><b>Coloured by part</b><span>Pipes, fittings and valves</span></figcaption><img class="vp-media" src="../assets/product/lidar-parts.jpg" alt="The same kind of scan coloured by part: pipes, elbows, tees, flanged joints, supports and valves each in their own colour." loading="lazy" /></figure>
+    </div>
+    <div class="parts" aria-label="Parts Cadmium labels"><span style="--c:#3b82f6">Pipe</span><span style="--c:#22d3ee">Elbow</span><span style="--c:#a3e635">Tee / branch</span><span style="--c:#f59e0b">Reducer</span><span style="--c:#f97316">Flanged joint</span><span style="--c:#a78bfa">Support</span><span style="--c:#ef4444">Valve, actuated</span><span style="--c:#ec4899">Valve, handwheel</span><span style="--c:#facc15">Valve, lever</span><span style="--c:#10b981">Valve, no operator</span><span style="--c:#64748b">Floor</span><span style="--c:#94a3b8">Structure</span><span style="--c:#cbd5e1">Handrail</span></div>
+  </div></section>
+  <section class="band band--alt"><div class="wrap">
+    <p class="eyebrow">Deliverables</p>
+    <h2>What changes on the job.</h2>
+    <div class="table-wrap"><table class="ltable"><thead><tr><th>Task</th><th>Today</th><th>With Cadmium</th></tr></thead><tbody><tr><td>Piping in a scan</td><td>Picked out by hand in point-cloud software</td><td>Separated from floor, structure and handrails</td></tr><tr><td>Fittings</td><td>Traced and counted one by one</td><td>Elbows, tees, reducers, flanges and supports, labelled</td></tr><tr><td>Valve survey</td><td>Walked down on site</td><td>Each valve with its type, pipe size and stem direction</td></tr><tr><td>Site measurements</td><td>Taken again with a tape</td><td>Measured between any two points in the scan</td></tr><tr><td>Hand-over to your tools</td><td>Exported and relabelled</td><td>Labelled points for QGIS, CloudCompare, ArcGIS Pro or FME</td></tr></tbody></table></div>
+  </div></section>
+  <section class="band"><div class="wrap">
+    <p class="eyebrow">Files</p>
+    <h2>The scans you already have.</h2>
+    <div class="notes3">
+      <div><b>You upload</b><span><span class="fmt">E57</span><span class="fmt">RCS</span><span class="fmt">LAS</span><span class="fmt">LAZ</span><span class="fmt">PTS</span><span class="fmt">COPC</span></span></div>
+      <div><b>You download</b><span>Labelled points, plus the parts and valves as a register.</span></div>
+      <div><b>Opens in</b><span>QGIS, CloudCompare, ArcGIS Pro and FME, or in Cadmium Studio in the browser.</span></div>
+    </div>
+    <p class="also">Also for existing plants: <a href="../phases/brownfield/">brownfield and revamps &rarr;</a> &ensp; <a href="../pid/">P&amp;ID tag extraction &rarr;</a> &ensp; <a href="../3d-from-2d/">3D from 2D &rarr;</a></p>
+  </div></section>
+<section class="band band--cta" id="contact">
+  <div class="wrap">
+    <div class="cta-grid">
+      <div class="stack">
+        <p class="eyebrow">Pilot</p>
+        <h2>Have a scan nobody has labelled?</h2>
+        <p class="lead">Send us a scan of part of an existing plant. We run it with your team, so your engineers can check the parts and valves against what they know is there.</p>
+        <ol class="pilot-steps">
+          <li><b>Get your accounts</b><span>Tell us who should have access. Each engineer gets an invitation by email.</span></li>
+          <li><b>Sign in and upload</b><span>Upload P&amp;ID sheets, GA drawings, piping models or scans from a past project, and run the modules.</span></li>
+          <li><b>Check the results</b><span>Your engineers compare each result with its source and with the work they issued.</span></li>
+          <li><b>Review together</b><span>We go through the results with your team and agree what comes next.</span></li>
+        </ol>
+      </div>
+      <form class="cta-form" id="contactForm" novalidate data-subject="Pilot request" data-default="" data-attach="">
+        <div class="field"><label for="fName">Name</label><input id="fName" name="name" type="text" required placeholder="Jane Okoye" /></div>
+        <div class="field"><label for="fCompany">Company</label><input id="fCompany" name="company" type="text" placeholder="Acme Engineering" /></div>
+        <div class="field"><label for="fEmail">Work email</label><input id="fEmail" name="email" type="email" required placeholder="you@company.com" /></div>
+        <div class="field"><label for="fTrack">Where would you start?</label>
+          <select id="fTrack" name="track"><option>P&amp;IDs into line and valve lists</option><option>GA drawing cleanup</option><option>Isometrics from a 3D model</option><option>Lidar scans of an existing plant</option><option>Equipment models from vendor GAs</option><option>3D from legacy drawings</option><option>A task of our own</option><option>Not sure yet</option></select></div>
+        <div class="field"><label for="fNotes">About the project</label><textarea id="fNotes" name="notes" rows="3" placeholder="Refinery revamp: 40 P&amp;ID sheets, a lidar scan of the pipe rack, modelled in Plant 3D."></textarea></div>
+        <button class="btn btn--primary" type="submit">Request a pilot</button>
+        <p class="form-note" id="formNote">Opens your mail client addressed to <a href="mailto:hello@cadmium-ai.com" id="formMailLink">hello@cadmium-ai.com</a>.</p>
+      </form>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="footer footer--full">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a href="../" class="footer-brand" aria-label="Cadmium — home">
+          <img src="../cadmium-brand/icon/cadmium-icon.svg" alt="" width="30" height="30" /><b>Cadmium</b>
+        </a>
+        <p>AI for engineering.</p>
+      </div>
+      <div><h4>Modules</h4><a href="../pid/">P&amp;ID tag extraction</a><a href="../gad/">GA drawing cleanup</a><a href="../isometrics/">Piping isometrics</a><a href="../lidar/">Lidar tagging</a><a href="../equipment/">Equipment 3D modelling</a><a href="../3d-from-2d/">3D from 2D</a></div>
+      <div><h4>Project phases</h4><a href="../phases/feed/">Front-end engineering</a><a href="../phases/detailed/">Detailed engineering</a><a href="../phases/procurement/">Procurement</a><a href="../phases/construction/">Fabrication &amp; construction</a><a href="../phases/greenfield/">Greenfield projects</a><a href="../phases/brownfield/">Brownfield and revamps</a></div>
+      <div><h4>Company</h4><a href="../studio/">Cadmium Studio</a><a href="../teams/">Teams</a><a href="../security/">Security</a><a href="../company/">About</a><a href="https://app.cadmium-ai.com">Sign in to Cadmium Studio</a><a href="mailto:hello@cadmium-ai.com">hello@cadmium-ai.com</a><a href="../credits/">Photo credits</a></div>
+    </div>
+    <p class="footer-legal">&copy; <span id="year">2026</span> Cadmium &middot; cadmium-ai.com</p>
+  </div>
+</footer>
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Enlarged picture">
+  <button class="lightbox-close" id="lightboxClose" type="button">Close &#10005;</button>
+  <img id="lightboxImg" src="" alt="" />
+</div>
+<script src="../script.js?v=255fac83"></script>
+<script src="../demos/motion.js?v=e766d164"></script>
+<script src="../demos/mocks.js?v=d8d146ad"></script>
+<script src="../demos/media.js?v=a9ea4b96"></script>
+
+</body>
+</html>

@@ -3,60 +3,79 @@
 Run from the repo root: python3 tools/build_pages.py"""
 import json, os, re
 
+R = '{R}'  # replaced by the path back to the site root on each page
+
+# The modules, in the order the site shows them.
+# key, page, name, kind, one line, in -> out, card picture, picture on a light ground?
+MODULES = [
+ ('pid', 'pid/', 'P&amp;ID tag extraction', 'P&amp;IDs', 'A P&amp;ID set read into the line list, valve list, instrument index and equipment list.', 'PDF or DWG in &middot; Excel out', 'product/pnid-traced.jpg', True),
+ ('gad', 'gad/', 'GA drawing cleanup', 'GA drawings', 'Labels moved clear of the piping and of each other, and the drawing returned in its own format.', 'DGN or DWG in &middot; same format and PDF out', 'product/gad-after.jpg', True),
+ ('iso', 'isometrics/', 'Piping isometrics', 'Isometrics', 'The 3D piping model drawn as finished, annotated isometrics on your title block, with the bill of materials.', 'Plant 3D or PCF in &middot; DWG, DXF and PDF out', 'product/iso-cadmium.jpg', False),
+ ('lidar', 'lidar/', 'Lidar tagging', 'Lidar scans', 'A scan of an existing plant with every pipe, fitting and valve picked out and named.', 'Point cloud in &middot; labelled parts out', 'product/lidar-parts.jpg', False),
+ ('equip', 'equipment/', 'Equipment 3D modelling', 'Vendor GAs', 'Vendor GAs and datasheets built into 3D equipment, with nozzles where the vendor put them.', 'Vendor GA in &middot; Plant 3D, E3D, S3D or STEP out', 'screens/equip-full.webp', False),
+ ('carve', '3d-from-2d/', '3D from 2D', 'Legacy drawings', 'Plan and elevation views rebuilt into a solid, with conflicts between the views marked.', 'Drawn views in &middot; 3D model out', 'posters/3d-from-2d.png', False),
+]
+MOD = {m[0]: m for m in MODULES}
+
 PHASES = {
   'feed': dict(
-    n='FEED', title='Front-end engineering', short='Turn licensor packages into live data',
-    h1='Start FEED with data, not a stack of PDFs.',
-    lead='Licensor packages and vendor P&IDs arrive as drawings. Cadmium reads them into tagged, connected data on day one, so estimates and line lists start from something you can query.',
-    outcomes=[('Days, not weeks', 'to a first line list from a licensor P&ID package'), ('98%', 'tag accuracy on clean P&IDs, reviewed by your engineers'), ('±10%', 'early MTO estimates from reconciled plot plan')],
-    rows=[('Line list', 'Typed by hand from drawings', 'Generated from the P&ID graph'), ('Valve and instrument list', 'Counted and re-counted', 'Extracted with a source link to every tag'), ('Early MTO', 'Factored from similar jobs', 'Built up from real line and fitting data'), ('HAZOP studies', 'Nodes marked up on paper P&ID prints', 'Nodes and line data read from the P&ID graph')],
-    module=('P&amp;ID intelligence', 'pid/', 'pid.png'),
+    n='FEED', title='Front-end engineering', short='Registers from the first P&amp;ID issue',
+    h1='Start FEED with registers, not a stack of PDFs.',
+    lead='Licensor packages and vendor P&amp;IDs arrive as drawings. Cadmium reads them into the line list, valve list, instrument index and equipment list, so estimates and reviews start from tables you can sort and check.',
+    outcomes=[('About 2 minutes', 'to read a 34-sheet P&amp;ID set into four registers'), ('98%', 'tag accuracy on clean P&amp;IDs, reviewed by your engineers'), ('One workbook', 'every register in one Excel file, or each as CSV')],
+    rows=[('Line list', 'Typed by hand from the drawings', 'Read from every sheet, with where each line starts and ends'), ('Valve list and instrument index', 'Counted and re-counted', 'Each tag tied to its line, with a link back to the sheet'), ('Equipment list', 'Compiled from the P&amp;IDs and datasheets', 'Read from the same pass'), ('A new revision', 'Checked again by hand', 'The new set read again in minutes')],
+    module='pid', module2=None, media=('product/pnid-registers.jpg', 'Line list', 'Read from the P&amp;ID set'),
     lost='Retyping licensor packages, and re-checking counts every time a revision lands.'),
   'detailed': dict(
-    n='Detailed engineering', title='Detailed engineering', short='Issue isometrics and MTOs in minutes',
-    h1='Issue-ready isometrics and annotated GADs, in minutes.',
-    lead='Isometrics and GA annotation take up more drafting hours than almost anything else on a project. Cadmium takes your 3D model to a finished, annotated isometric, and annotates the GAs you extract so you can issue them.',
-    outcomes=[('95%', 'less manual rework per isometric'), ('10 min', 'per sheet, including engineer review'), ('Every revision', 'compared automatically, sheet by sheet')],
-    rows=[('3D equipment models', 'Modelled by hand from vendor GAs', 'Built from the vendor GA, nozzles included'), ('Piping isometrics', 'Hours of clean-up per sheet', 'Finished sheet, native DWG and DXF'), ('Spool drawings', 'Drafted one at a time', 'Generated with weld and cut data'), ('GAD annotation', 'Labels and dimensions moved by hand', 'Your GA annotated, as DGN and PDF, in seconds'), ('Bill of materials', 'Rebuilt after each change', 'Generated from the model with every run'), ('Revision control', 'Manual clouding and comparison', 'Changes detected and clouded automatically'), ('P&amp;ID checks', 'Sampled at review', 'Every line reconciled before issue')],
-    module=('Isometrics', 'isometrics/', '../screens/sheet.svg'), module2=('GAD annotation', 'gad/'),
-    lost='Cleaning up generated isometrics, and doing it again after every model change.'),
+    n='Detailed engineering', title='Detailed engineering', short='Isometrics and GA drawings, ready to issue',
+    h1='Issue-ready isometrics and GA drawings, without the clean-up.',
+    lead='Isometrics and GA drawings take more drafting hours than almost anything else on a project. Cadmium draws finished isometrics from the 3D model, and clears the labels on the GAs your design tool exports.',
+    outcomes=[('95%', 'less manual rework per isometric'), ('10 min', 'per isometric, including engineer review'), ('About 10 s', 'to clean up a GA sheet')],
+    rows=[('Piping isometrics', 'Hours of clean-up per sheet', 'A finished sheet on your title block, in DWG and DXF'), ('Bill of materials', 'Rebuilt after each change', 'Drawn with every isometric, from the model'), ('Model changes', 'The same sheets cleaned up again', 'Isometrics drawn again from the new model'), ('GA drawings', 'Labels dragged clear one at a time', 'Labels cleared across the sheet, back in DGN or DWG'), ('Equipment models', 'Modelled by hand from vendor GAs', 'Built from the vendor GA, nozzles included')],
+    module='iso', module2='gad', media=('product/iso-cadmium.jpg', 'Isometric', 'Drawn from the model'),
+    lost='Cleaning up generated isometrics and GA drawings, and doing it again after every model change.'),
   'procurement': dict(
-    n='Procurement', title='Procurement', short='MTOs and spools your shop can trust',
-    h1='MTOs that keep up with the model.',
-    lead='Late changes reach procurement as surprises. Cadmium keeps material take-offs tied to the model, shows exactly what changed between revisions, and issues spool drawings fabrication can build from.',
-    outcomes=[('Live', 'MTOs that update with every model revision'), ('Fewer', 'surplus and short-shipped items at site')],
-    rows=[('Material take-off', 'Exported, then corrected in Excel', 'Generated from the model, tied to each line')],
-    module=('P&amp;ID intelligence', 'pid/', 'pid.png'), module2=('3D from 2D', '3d-from-2d/'),
-    lost='Reconciling take-offs with the latest model, and chasing items that changed after the order went out.'),
+    n='Procurement', title='Procurement', short='Valve lists and quantities from the drawings',
+    h1='Buy from registers that match the drawings.',
+    lead='Buyers order valves, instruments and pipe from lists someone typed up from the P&amp;IDs and the model. Cadmium reads those lists straight from the drawings and draws the bill of materials with every isometric, so a revision shows up in the numbers.',
+    outcomes=[('Every valve', 'listed with its line and the sheet it is on'), ('Per isometric', 'a bill of materials drawn from the model')],
+    rows=[('Valve list', 'Typed up for each enquiry', 'Read from the P&amp;IDs, with size and line for each valve'), ('Instrument index', 'Compiled by hand for the vendors', 'Read from the same P&amp;ID pass'), ('Pipe and fittings', 'Exported, then corrected in Excel', 'The bill of materials on each isometric, from the model'), ('A revised issue', 'Compared by eye', 'The new set read again, and the lists downloaded fresh')],
+    module='pid', module2='iso', media=('product/pnid-registers.jpg', 'Valve list', 'Read from the P&amp;ID set'),
+    lost='Ordering from lists that were typed up by hand and fell behind the latest revision.'),
   'construction': dict(
-    n='Fabrication &amp; construction', title='Fabrication &amp; construction', short='The current drawing and model, at the workface',
-    h1='The right drawing and model, at the workface.',
-    lead='Site crews lose time finding out what is current. Cadmium puts every sheet and its 3D model on any device with no CAD licence, and works out test-pack boundaries from the P&IDs.',
-    outcomes=[('Any device', 'isometric and 3D model, no CAD licence needed'), ('Always current', 'superseded sheets clearly flagged'), ('Hours, not days', 'to mark up test-pack boundaries')],
-    rows=[('Piping isometrics', 'Printed, then superseded', 'Current revision on any device'), ('Weld maps', 'Marked up by hand', 'Numbered from the model'), ('3D model access', 'Limited to CAD seats', 'Browser viewer for the whole crew'), ('Test packs', 'Boundaries marked up by hand', 'Generated from the P&amp;ID graph'), ('Site queries', 'Raised, then searched for', 'Answered with a link to the source')],
-    module=('Isometrics', 'isometrics/#viewer', '../screens/sheet.svg'), module2=('P&amp;ID intelligence', 'pid/'),
-    lost='Finding the current revision, and marking up test-pack boundaries by hand.'),
+    n='Fabrication &amp; construction', title='Fabrication &amp; construction', short='The current drawing, on any device',
+    h1='The right drawing at the workface.',
+    lead='Site crews lose time finding the current sheet. Cadmium Studio opens the same drawings and registers on a tablet or a phone, with no CAD licence, shared project by project.',
+    outcomes=[('Any device', 'drawings and registers in the browser, on a tablet or phone'), ('No CAD licence', 'needed to open a sheet'), ('Shared by project', 'view or edit, as the project owner chooses')],
+    rows=[('Piping isometrics', 'Printed, then superseded', 'The issued sheet, opened in the browser on site'), ('Registers', 'Excel files on someone&rsquo;s laptop', 'The same line and valve lists, on a phone'), ('Access', 'Limited to CAD seats', 'Anyone the project is shared with'), ('Existing plant', 'Measured again on site', 'Distances taken in the lidar scan')],
+    module='studio', module2='iso', media=('product/studio-tablet.jpg', 'Cadmium Studio', 'On a tablet'),
+    lost='Finding the current revision, and getting it in front of the crew without a CAD seat.'),
   'greenfield': dict(
-    n='Greenfield', title='Greenfield projects', short='Start a new build with connected data',
-    h1='Building new? Start connected from day one.',
-    lead='A new plant is the one chance to get the data right from the start. Cadmium links P&amp;IDs, equipment models, isometrics and MTOs from the first licensor package, so nothing has to be reconciled at handover.',
-    outcomes=[('From the first package', 'P&amp;IDs read into tagged data at the start of FEED'), ('Connected throughout', 'one dataset from FEED to the workface'), ('Ready for handover', 'registers built as the job runs, not at the end')],
-    rows=[('Line and valve lists', 'Typed up from licensor drawings', 'Generated from the P&amp;IDs from the first issue'), ('Equipment models', 'Placeholders until late in the job', 'Built from each vendor GA as it arrives'), ('Isometrics and MTOs', 'Redrawn and recounted at every revision', 'Regenerated from the model at every revision'), ('Handover data', 'Compiled in the final weeks', 'Built up throughout the project')],
-    module=('Equipment 3D modelling', 'equipment/', 'pid.png'), module2=('P&amp;ID intelligence', 'pid/'),
-    lost='Reconciling documents at the end that could have stayed connected from the start.'),
+    n='Greenfield', title='Greenfield projects', short='Start a new build from the first issue',
+    h1='Building new? Put Cadmium on the first issue.',
+    lead='A new plant is the one chance to get the documents right from the start. Cadmium reads the P&amp;IDs from the first licensor package, models equipment from each vendor GA as it arrives, and draws the isometrics and GAs again at every revision.',
+    outcomes=[('From the first package', 'P&amp;IDs read into registers at the start of FEED'), ('Every revision', 'isometrics and GAs drawn again, not cleaned up again'), ('Native files', 'DWG, DXF, DGN, PDF and Excel your team already issues')],
+    rows=[('Line and valve lists', 'Typed up from licensor drawings', 'Read from the P&amp;IDs from the first issue'), ('Equipment models', 'Placeholders until late in the job', 'Built from each vendor GA as it arrives'), ('Isometrics', 'Redrawn at every revision', 'Drawn again from the model at every revision'), ('GA drawings', 'Labels cleared by hand at every issue', 'Cleared in seconds, in DGN or DWG')],
+    module='equip', module2='pid', media=None,
+    lost='Typing, modelling and drafting by hand what could come straight from the documents.'),
   'brownfield': dict(
-    n='Brownfield', title='Brownfield and revamps', short='Bring legacy plants back into data',
-    h1='Your plant has drawings. Now give it a model.',
-    lead='Revamps start from scanned drawings that nobody trusts. Cadmium reads legacy P&IDs into connected data, rebuilds 3D from 2D general arrangements, and shows where the documents contradict each other.',
-    outcomes=[('Scanned to structured', 'P&amp;IDs read from image files'), ('Plan + elevation', 'to a 3D piping route'), ('Conflicts flagged', 'between drawings before they reach site')],
-    rows=[('Legacy P&amp;IDs', 'Redrawn by hand in CAD', 'Read into a connected, tagged graph'), ('3D of existing plant', 'Modelled from scratch', 'Recovered from 2D drawings'), ('Tie-in isolation', 'Traced by hand with highlighters', 'Worked out from the graph, then reviewed'), ('Document conflicts', 'Found on site', 'Flagged before issue')],
-    module=('3D from 2D', '3d-from-2d/', '3d-from-2d.png'), module2=('P&amp;ID intelligence', 'pid/'),
-    lost='Redrawing legacy documents before the revamp engineering can even begin.'),
+    n='Brownfield', title='Brownfield and revamps', short='Existing plants, from scans and old drawings',
+    h1='Your plant exists. Now name every part of it.',
+    lead='Revamps start from old drawings and lidar scans nobody has labelled. Cadmium reads legacy P&amp;IDs into registers, picks out every pipe, fitting and valve in the scan, and rebuilds 3D from 2D drawings.',
+    outcomes=[('Every valve', 'found in the scan, with its type, size and stem direction'), ('Scanned to registers', 'legacy P&amp;IDs read from PDF'), ('Plan + elevation', 'to a 3D model')],
+    rows=[('Lidar scans', 'Millions of points with no names', 'Pipes, elbows, tees, flanges, supports and valves, each labelled'), ('Valve survey', 'Walked down with a clipboard', 'Each valve found in the scan, with its type and size'), ('Legacy P&amp;IDs', 'Redrawn or retyped by hand', 'Read into line, valve and instrument lists'), ('3D of existing plant', 'Modelled from scratch', 'Rebuilt from plan and elevation drawings'), ('Site measurements', 'Taken again on site', 'Measured between any two points in the scan')],
+    module='lidar', module2='pid', media=('product/lidar-parts.jpg', 'Lidar scan', 'Coloured by part'),
+    lost='Labelling scans and redrawing old documents before the revamp engineering can even begin.'),
 }
 
 PROJECT_TYPES = ('greenfield', 'brownfield')
 STAGES_ONLY = {k: p for k, p in PHASES.items() if k not in PROJECT_TYPES}
 PHOTO_OF = dict(greenfield='pipeline-trench', feed='plant-stacks', detailed='welder-mask', procurement='pipeline-joints', construction='insulation-crew', brownfield='refinery-dusk')
+STUDIO = ('studio', 'studio/', 'Cadmium Studio', 'Studio', '', '', 'product/studio-3d.jpg', False)
+
+def mod_link(k):
+    m = STUDIO if k == 'studio' else MOD[k]
+    return m[2], m[1], m[6]
 
 PHASE_ICON = {
  'feed': '<rect x="2.5" y="7.5" width="6" height="9" rx="2"/><path d="M8.5 12H11"/><circle cx="13.5" cy="12" r="2.5"/><path d="M16 12h2.5"/><path d="M18.5 5v14h3V5z"/>',
@@ -82,9 +101,11 @@ def drop(label, root, items, key, cur):
     on = ' is-current' if key in (cur or '') or any(k == cur for k, *_ in items) else ''
     return f'''<div class="nav-drop"><button class="nav-drop-btn{on}" type="button" aria-expanded="false">{label}</button><div class="nav-panel">{links}</div></div>'''
 
+NAV_SHORT = dict(pid='P&amp;IDs into tag registers', gad='GA labels cleared, same file back', iso='The 3D model to a finished sheet', lidar='Every pipe, fitting and valve in a scan', equip='Vendor GAs to plant-ready models', carve='Models from plan and elevation')
+
 def nav(root, cur):
     home = root or './'
-    plat = [('iso', 'isometrics/', 'Isometrics', 'Model to finished sheet'), ('gad', 'gad/', 'GAD annotation', 'Your GAs, annotated and ready to issue'), ('pid', 'pid/', 'P&amp;ID intelligence', 'Drawings into connected data'), ('equip', 'equipment/', 'Equipment 3D modelling', 'Vendor GAs to plant-ready models'), ('carve', '3d-from-2d/', '3D from 2D', 'Models from drawings')]
+    mods = [(k, h, n, NAV_SHORT[k]) for k, h, n, *_ in MODULES] + [('yours', '#yours', 'Yours?', 'The next module is the task you choose')]
     sol = [(k, f'phases/{k}/', p['title'], p['short']) for k, p in STAGES_ONLY.items()]
     sol += [(None, '', 'Project type', '')] + [(k, f'phases/{k}/', PHASES[k]['title'], PHASES[k]['short']) for k in PROJECT_TYPES]
     def link(h, t, k):
@@ -97,10 +118,10 @@ def nav(root, cur):
       <b>Cadmium</b>
     </a>
     <nav class="nav-links" id="navLinks" aria-label="Main">
-      <a class="nav-app-m" href="https://app.cadmium-ai.com"><svg class="nav-app-ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><path d="M1.5 5.5h13M6 5.5v8"/></svg>Cadmium Studio</a>
-      {drop('Solutions', root, plat, 'x', cur)}
+      <a class="nav-app-m" href="https://app.cadmium-ai.com"><svg class="nav-app-ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><path d="M1.5 5.5h13M6 5.5v8"/></svg>Sign in to Cadmium Studio</a>
+      {drop('Modules', root, mods, 'x', cur)}
+      {link('studio/', 'Studio', 'studio')}
       {drop('Project phases', root, sol, 'x', cur)}
-      {link('teams/', 'Teams', 'teams')}
       {link('security/', 'Security', 'security')}
       {link('company/', 'Company', 'company')}
     </nav>
@@ -108,7 +129,7 @@ def nav(root, cur):
       <button class="icon-btn nav-burger" id="navToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
-      <a class="btn btn--ghost btn--sm nav-app" href="https://app.cadmium-ai.com" title="Cadmium Studio: sign in"><svg class="nav-app-ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><path d="M1.5 5.5h13M6 5.5v8"/></svg><span class="nav-app-t"><span class="nav-app-co">Cadmium </span>Studio</span></a>
+      <a class="btn btn--ghost btn--sm nav-app" href="https://app.cadmium-ai.com" title="Cadmium Studio: sign in"><svg class="nav-app-ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><path d="M1.5 5.5h13M6 5.5v8"/></svg><span class="nav-app-t">Sign in</span></a>
       <a class="btn btn--primary btn--sm" href="#contact">Start a pilot</a>
     </div>
   </div>
@@ -117,6 +138,7 @@ def nav(root, cur):
 def footer(root):
     home = root or './'
     sol = ''.join(f'<a href="{root}phases/{k}/">{p["title"]}</a>' for k, p in PHASES.items())
+    mods = ''.join(f'<a href="{root}{h}">{n}</a>' for k, h, n, *_ in MODULES)
     return f'''<footer class="footer footer--full">
   <div class="wrap">
     <div class="foot-grid">
@@ -126,9 +148,9 @@ def footer(root):
         </a>
         <p>AI for engineering.</p>
       </div>
-      <div><h4>Solutions</h4><a href="{root}isometrics/">Isometrics</a><a href="{root}gad/">GAD annotation</a><a href="{root}pid/">P&amp;ID intelligence</a><a href="{root}equipment/">Equipment 3D modelling</a><a href="{root}3d-from-2d/">3D from 2D</a></div>
+      <div><h4>Modules</h4>{mods}</div>
       <div><h4>Project phases</h4>{sol}</div>
-      <div><h4>Company</h4><a href="{root}platform/">Platform</a><a href="{root}teams/">Teams</a><a href="{root}security/">Security</a><a href="{root}company/">About</a><a href="https://app.cadmium-ai.com">Sign in to Cadmium Studio</a><a href="mailto:hello@cadmium-ai.com">hello@cadmium-ai.com</a><a href="{root}credits/">Photo credits</a></div>
+      <div><h4>Company</h4><a href="{root}studio/">Cadmium Studio</a><a href="{root}teams/">Teams</a><a href="{root}security/">Security</a><a href="{root}company/">About</a><a href="https://app.cadmium-ai.com">Sign in to Cadmium Studio</a><a href="mailto:hello@cadmium-ai.com">hello@cadmium-ai.com</a><a href="{root}credits/">Photo credits</a></div>
     </div>
     <p class="footer-legal">&copy; <span id="year">2026</span> Cadmium &middot; cadmium-ai.com</p>
   </div>
@@ -163,7 +185,10 @@ def head(title, desc, root, url):
 <a class="skip" href="#main">Skip to content</a>
 '''
 
-def pilot(h2='Start with one line, one sheet or one area.', lead='Bring real project data under NDA. We run it with your team, on your templates, so your engineers can judge the output against their own work.'):
+TRACKS = ['P&amp;IDs into line and valve lists', 'GA drawing cleanup', 'Isometrics from a 3D model', 'Lidar scans of an existing plant', 'Equipment models from vendor GAs', '3D from legacy drawings', 'A task of our own', 'Not sure yet']
+
+def pilot(h2='Start your pilot.', lead='Cadmium Studio is live. We create accounts for your engineers, and they run it on drawings from one of your own past projects.'):
+    opts = ''.join(f'<option>{t}</option>' for t in TRACKS)
     return f'''<section class="band band--cta" id="contact">
   <div class="wrap">
     <div class="cta-grid">
@@ -172,9 +197,10 @@ def pilot(h2='Start with one line, one sheet or one area.', lead='Bring real pro
         <h2>{h2}</h2>
         <p class="lead">{lead}</p>
         <ol class="pilot-steps">
-          <li><b>Scope</b><span>Pick a representative sample with your lead engineer.</span></li>
-          <li><b>Run</b><span>We run it on your template and standards.</span></li>
-          <li><b>Compare</b><span>Your team checks the output against the manual result.</span></li>
+          <li><b>Get your accounts</b><span>Tell us who should have access. Each engineer gets an invitation by email.</span></li>
+          <li><b>Sign in and upload</b><span>Upload P&amp;ID sheets, GA drawings, piping models or scans from a past project, and run the modules.</span></li>
+          <li><b>Check the results</b><span>Your engineers compare each result with its source and with the work they issued.</span></li>
+          <li><b>Review together</b><span>We go through the results with your team and agree what comes next.</span></li>
         </ol>
       </div>
       <form class="cta-form" id="contactForm" novalidate data-subject="Pilot request" data-default="" data-attach="">
@@ -182,8 +208,8 @@ def pilot(h2='Start with one line, one sheet or one area.', lead='Bring real pro
         <div class="field"><label for="fCompany">Company</label><input id="fCompany" name="company" type="text" placeholder="Acme Engineering" /></div>
         <div class="field"><label for="fEmail">Work email</label><input id="fEmail" name="email" type="email" required placeholder="you@company.com" /></div>
         <div class="field"><label for="fTrack">Where would you start?</label>
-          <select id="fTrack" name="track"><option>Isometrics from a 3D model</option><option>P&amp;IDs into line and valve lists</option><option>Equipment models from vendor GAs</option><option>3D from legacy drawings</option><option>Not sure yet</option></select></div>
-        <div class="field"><label for="fNotes">About the project</label><textarea id="fNotes" name="notes" rows="3" placeholder="Refinery revamp, around 2,400 isometrics, modelled in Plant 3D."></textarea></div>
+          <select id="fTrack" name="track">{opts}</select></div>
+        <div class="field"><label for="fNotes">About the project</label><textarea id="fNotes" name="notes" rows="3" placeholder="Refinery revamp: 40 P&amp;ID sheets, a lidar scan of the pipe rack, modelled in Plant 3D."></textarea></div>
         <button class="btn btn--primary" type="submit">Request a pilot</button>
         <p class="form-note" id="formNote">Opens your mail client addressed to <a href="mailto:hello@cadmium-ai.com" id="formMailLink">hello@cadmium-ai.com</a>.</p>
       </form>
@@ -191,13 +217,100 @@ def pilot(h2='Start with one line, one sheet or one area.', lead='Bring real pro
   </div>
 </section>'''
 
-def page(path, title, desc, cur, body, scripts=''):
+LIGHTBOX = '''<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Enlarged picture">
+  <button class="lightbox-close" id="lightboxClose" type="button">Close &#10005;</button>
+  <img id="lightboxImg" src="" alt="" />
+</div>'''
+
+def page(path, title, desc, cur, body, scripts='', closing=None):
     root = '../' * (path.count('/') + 1) if path else ''
-    url = path
-    html = head(title, desc, root, url) + nav(root, cur) + '\n<main id="main">\n' + body.replace('{R}', root) + '\n' + pilot() + '\n</main>\n' + footer(root) + f'\n<script src="{root}script.js"></script>\n<script src="{root}demos/motion.js"></script>\n<script src="{root}demos/mocks.js"></script>\n' + scripts.replace('{R}', root) + '\n</body>\n</html>\n'
+    url = path + '/' if path else ''
+    html = (head(title, desc, root, url) + nav(root, cur) + '\n<main id="main">\n' + body.replace('{R}', root) + '\n' + pilot(**(closing or {})) + '\n</main>\n' + footer(root) + '\n' + LIGHTBOX
+            + f'\n<script src="{root}script.js"></script>\n<script src="{root}demos/motion.js"></script>\n<script src="{root}demos/mocks.js"></script>\n<script src="{root}demos/media.js"></script>\n' + scripts.replace('{R}', root) + '\n</body>\n</html>\n')
     os.makedirs(path or '.', exist_ok=True)
     open(os.path.join(path, 'index.html'), 'w').write(html)
 
+# ── media helpers ───────────────────────────────────────────────────────
+def shot(src, label, right, alt, cls='', zoom=True, cap=''):
+    z = ' zoomable" tabindex="0' if zoom else ''
+    c = f'<p class="vp-cap">{cap}</p>' if cap else ''
+    return f'<figure class="viewport {cls}{z}"><figcaption class="vp-label"><b>{label}</b><span>{right}</span></figcaption><img class="vp-media" src="{R}assets/{src}" alt="{alt}" loading="lazy" /></figure>{c}'
+
+def clip(name, label, right, alt, cap=''):
+    c = f'<p class="vp-cap">{cap}</p>' if cap else ''
+    return f'<figure class="viewport viewport--clip"><figcaption class="vp-label"><b>{label}</b><span>{right}</span></figcaption><video data-auto preload="none" muted loop playsinline poster="{R}assets/product/{name}-poster.jpg" aria-label="{alt}"><source src="{R}assets/product/{name}.mp4" type="video/mp4" /></video></figure>{c}'
+
+KNOB = '<span class="ba-knob" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M7 5 2 10l5 5M13 5l5 5-5 5"/></svg></span>'
+def ba(before, after, lt, rt, label, right, alt_b, alt_a, start=50, dark=False, cap=''):
+    c = f'<p class="vp-cap">{cap}</p>' if cap else ''
+    return f'''<figure class="viewport"><figcaption class="vp-label"><b>{label}</b><span>{right}</span></figcaption>
+      <div class="ba{' ba--dark' if dark else ''}"><img src="{R}assets/{before}" alt="{alt_b}" loading="lazy" /><img src="{R}assets/{after}" alt="{alt_a}" loading="lazy" />
+        <span class="ba-tag ba-tag--l">{lt}</span><span class="ba-tag ba-tag--r">{rt}</span>
+        <input type="range" min="0" max="100" step="0.5" value="{start}" aria-label="Slide to compare {lt.lower()} with {rt}" />{KNOB}</div></figure>{c}'''
+
+def rows_table(rows, head=('Task', 'Today', 'With Cadmium')):
+    body = ''.join(f'<tr><td>{a}</td><td>{b}</td><td>{c}</td></tr>' for a, b, c in rows)
+    return f'<div class="table-wrap"><table class="ltable"><thead><tr><th>{head[0]}</th><th>{head[1]}</th><th>{head[2]}</th></tr></thead><tbody>{body}</tbody></table></div>'
+
+def proof_light(items):
+    outs = ''.join(f'<div class="pf"><b>{a}</b><span>{b}</span></div>' for a, b in items)
+    return f'<section class="proof proof--light"><div class="wrap proof-row proof-row--{len(items)}">{outs}</div></section>'
+
+def sub_hero(photo, eyebrow, h1, lead, media, actions=None):
+    acts = actions if actions is not None else '<a class="btn btn--on-dark" href="#contact">Start a pilot</a><a class="btn btn--line-dark" href="https://app.cadmium-ai.com">Open Cadmium Studio</a>'
+    return f'''<section class="sub-hero has-photo" style="background-image:url('{R}assets/photos/{photo}.jpg')"><div class="wrap">
+    <div class="sub-grid">
+      <div>
+        <p class="eyebrow">{eyebrow}</p>
+        <h1>{h1}</h1>
+        <p class="lead">{lead}</p>
+        <div class="hq-actions">{acts}</div>
+      </div>
+      <div>{media}</div>
+    </div>
+  </div></section>'''
+
+def mod_cards(skip=None):
+    cards = ''
+    for k, h, n, kind, line, io, pic, light in MODULES:
+        if k == skip:
+            continue
+        cards += f'''<a class="mod" href="{R}{h}"><div class="mod-pic{' mod-pic--light' if light else ''}"><img src="{R}assets/{pic}" alt="" loading="lazy" /></div>
+        <div class="mod-body"><span class="mod-k">{kind}</span><h3>{n}</h3><p>{line}</p><span class="mod-io">{io}</span></div></a>'''
+    yours_href = '#yours' if skip is None else f'{R}#yours'
+    cards += f'''<a class="mod mod--yours" href="{yours_href}"><span class="mod-plus" aria-hidden="true">+</span>
+        <div class="mod-body"><span class="mod-k">Your module</span><h3>Yours?</h3><p>A task your teams still do by hand on every project can become the next module.</p></div><span class="mod-io">Your files in &middot; your result out</span></a>'''
+    return f'<div class="mods">{cards}</div>'
+
+# ── files in, files out ─────────────────────────────────────────────────
+def chips(s, out=False):
+    return ''.join(f'<span class="fmt{" fmt--out" if out else ""}">{x}</span>' for x in s.split())
+FILES = [
+ ('pid', 'PDF DWG', 'XLSX CSV', 'Excel'),
+ ('gad', 'DGN DWG DXF', 'DGN DWG DXF PDF', 'MicroStation, AutoCAD'),
+ ('iso', 'DWG PCF IDF DXF IGES STEP', 'DWG DXF PDF', 'AutoCAD'),
+ ('lidar', 'E57 RCS LAS LAZ PTS COPC', 'LAS LAZ', 'QGIS, CloudCompare, ArcGIS Pro, FME'),
+ ('equip', 'PDF DWG', 'Plant&nbsp;3D E3D S3D STEP IGES', 'Your design tool'),
+]
+def files_table():
+    rows = ''.join(f'<tr><td><span class="mod-k">{MOD[k][3]}</span>{MOD[k][2]}</td><td>{chips(a)}</td><td>{chips(b, True)}</td><td>{c}</td></tr>' for k, a, b, c in FILES)
+    return f'<div class="table-wrap"><table class="ltable ltable--files"><thead><tr><th>Module</th><th>You upload</th><th>You download</th><th>Opens in</th></tr></thead><tbody>{rows}</tbody></table></div>'
+
+FILES_BAND = f'''<section class="band" id="files">
+  <div class="wrap">
+    <p class="eyebrow">Your existing workflow</p>
+    <h2>Upload the files you already have. Download the files you already issue.</h2>
+    <p class="lead lead--wide">Cadmium takes the files your CAD tools already produce and returns the formats your teams already issue. Plant 3D, AutoCAD, MicroStation and Excel stay as they are.</p>
+    {files_table()}
+    <div class="notes3">
+      <div><b>The same file comes back</b><span>A GA drawing returns as the DGN or DWG you uploaded, with only its annotation changed.</span></div>
+      <div><b>Your title block and standards</b><span>Isometrics are drawn on your own template, to your drafting standards.</span></div>
+      <div><b>Registers as a workbook</b><span>The line list and the valve, instrument and equipment lists download as one Excel file, or as CSV.</span></div>
+    </div>
+  </div>
+</section>'''
+
+# ── home ────────────────────────────────────────────────────────────────
 # A small animated picture of each phase's work.
 VIG = {
  # A process flow diagram being sketched, then flow through it.
@@ -226,7 +339,6 @@ VIG = {
    <g class="crane"><path d="M34 92V10M26 92h16M12 14h156M12 14v6M34 6l-20 8M34 6l60 8"/><rect x="8" y="20" width="12" height="9"/></g>
    <g class="tr"><rect class="trolley" x="54" y="13" width="12" height="4"/><rect class="cable" x="59.4" y="17" width="1.2" height="20"/>
    <g class="load"><path d="M46 44h28v10"/><path class="hook" d="M60 37l-10 7M60 37l10 7"/></g></g></svg>""",
-
 }
 
 def lifecycle():
@@ -234,21 +346,24 @@ def lifecycle():
           <span class="lc-vig" aria-hidden="true">{VIG[k]}</span><i>{i+1:02d}</i><b>{p["n"]}</b></button>''' for i, (k, p) in enumerate(STAGES_ONLY.items()))
     panels = ''
     for k, p in STAGES_ONLY.items():
-        m = p['module']; m2 = p.get('module2')
+        n1, h1, pic = mod_link(p['module'])
         rows = ''.join(f'<li>{r[0]}</li>' for r in p['rows'])
-        more = f'<a class="lc-more" href="{m2[1]}">{m2[0]} &rarr;</a>' if m2 else ''
+        more = ''
+        if p.get('module2'):
+            n2, h2, _ = mod_link(p['module2'])
+            more = f'<a class="lc-more" href="{h2}">{n2} &rarr;</a>'
         out = ''.join(f'<div class="lc-out"><b>{a}</b><span>{b}</span></div>' for a, b in p['outcomes'])
         panels += f'''<div class="lc-panel" data-panel="{k}" hidden>
           <div class="lc-col"><img class="lc-photo" src="assets/photos/{PHOTO_OF[k]}.jpg" alt="" loading="lazy" /><h3>{p["title"]}</h3><p>{p["lost"]}</p><a class="btn btn--primary btn--sm" href="phases/{k}/">See this phase</a></div>
           <div class="lc-col"><h4>Deliverables</h4><ul>{rows}</ul></div>
           <div class="lc-col"><h4>Results</h4>{out}</div>
-          <div class="lc-col"><h4>Solutions used</h4><a class="lc-shot" href="{m[1]}"><img src="assets/posters/{m[2]}" alt="" loading="lazy" /><span>{m[0]} &rarr;</span></a>{more}</div>
+          <div class="lc-col"><h4>Modules used</h4><a class="lc-shot" href="{h1}"><img src="assets/{pic}" alt="" loading="lazy" /><span>{n1} &rarr;</span></a>{more}</div>
         </div>'''
     return f'''<section class="band" id="lifecycle">
   <div class="wrap">
     <p class="eyebrow">Across the project</p>
-    <h2>One platform, from FEED to the workface.</h2>
-    <p class="lead lead--wide">Pick a phase to see the deliverables, where the hours go, and what Cadmium takes off your team.</p>
+    <h2>From FEED to the workface.</h2>
+    <p class="lead lead--wide">Pick a phase to see the deliverables, where the hours go, and which modules take them off your team.</p>
     <div class="lc" id="lc" data-inview>
       <div class="lc-line" role="tablist" aria-label="Project phases">{btns}</div>
       <div id="lcPanel" class="lc-panels" role="tabpanel">{panels}</div>
@@ -257,296 +372,344 @@ def lifecycle():
   </div>
 </section>'''
 
-WALK_STEPS = [
- ('pid', 'Read', 'Turn a stack of P&amp;IDs into data by lunchtime', 'Open native files or scans. Every symbol, tag and line is read, linked back to where it sits on the sheet, and joined into a graph of the plant. Anything uncertain goes to an engineer, not into your line list.', ['Line, valve and instrument lists, ready on day one', 'Every tag traced back to its place on the sheet', 'Dangling lines and missing tags flagged for review'], 'pid/', 'See it read a P&amp;ID'),
- ('equip', 'Model', 'Equipment models from vendor GAs', 'Vendor GAs arrive as drawings, not models, and someone has to model every item of equipment by hand. Cadmium reads the GA and builds the 3D equipment, with nozzles where the vendor put them, ready to place in your plant model.', ['Vessels, exchangers, pumps and more', 'Nozzles with size, rating and orientation', 'Checked against the vendor GA'], 'equipment/', 'See equipment modelling'),
- ('iso', 'Generate', 'From the model to a finished sheet', 'Point Cadmium at the 3D model. You get a finished isometric on your template, with every dimension, elevation and balloon in place, in native CAD.', ['Hours of clean-up per sheet become minutes of review', 'Your title block and your drafting standards', 'Native DWG and DXF, editable by your team'], 'isometrics/', 'Watch the pipeline run'),
- ('gad', 'Annotate', 'Your GAs, annotated and ready to issue', 'GAs extracted from your design tool arrive with notes piled on top of each other. Cadmium annotates the drawing in the DGN itself: labels placed clear of piping and dimensions, chained dimensions at the matchlines, and margin entries in your drafter&rsquo;s style.', ['A clean sheet in about ten seconds', 'Still your native DGN, plus a 1:1 PDF', 'Every label clear of piping and of other labels'], 'gad/', 'See GAD annotation'),
- ('mto', 'Take off', 'MTOs that keep up with the model', 'Quantities come straight from the model, line by line. When the model changes, you see exactly which items moved, before a purchase order goes out on stale numbers.', ['Differences by item and by line, per revision', 'Late changes visible the day they happen', 'Fewer surplus and short-shipped items at site'], 'phases/procurement/', 'See procurement'),
- ('review', 'Check', 'Engineers review changes, not whole sheets', 'Each revision is compared with the last and the changes are clouded for you. Sheets are checked against the model and P&amp;ID, then a qualified engineer signs them off.', ['Automatic clouding at every revision', 'Model, P&amp;ID and BOM checked against each other', 'A full record of who approved what, and when'], 'phases/detailed/', 'See detailed engineering'),
- ('site', 'Build', 'The current drawing, at the workface', 'Every sheet and its 3D model open on any device, with no CAD licence. Superseded revisions are flagged, so nobody builds from an old print.', ['Isometric and 3D model on any phone or tablet', 'Superseded revisions clearly flagged', 'Test-pack boundaries worked out from the P&amp;IDs'], 'phases/construction/', 'See construction'),
-]
-def walkthrough():
-    bar = ''.join(f'<a href="#w-{k}"><i>{i+1:02d}</i>{t}</a>' for i, (k, t, *_) in enumerate(WALK_STEPS))
-    steps = ''
-    for i, (k, t, h, p, pts, href, cta) in enumerate(WALK_STEPS):
-        lis = ''.join(f'<li>{x}</li>' for x in pts)
-        steps += f'''<article class="walk-step{' flip' if i % 2 else ''}" id="w-{k}">
-        <div class="walk-copy"><span class="walk-k">{i+1:02d} &middot; {t}</span><h3>{h}</h3><p>{p}</p><ul>{lis}</ul><a href="{href}">{cta} &rarr;</a></div>
-        <div data-mock="{k}" data-root=""></div>
-      </article>'''
-    return f'''<section class="walk" id="walk">
-  <div class="wrap"><p class="eyebrow">Walkthrough</p><h2>A line, from first P&amp;ID to the workface.</h2></div>
-  <nav class="walk-bar" aria-label="Walkthrough steps"><div class="wrap">{bar}</div></nav>
-  <div class="wrap">{steps}</div>
-</section>'''
-
-
-INTEG = '''<section class="band" id="integrations">
+HOURS = f'''<section class="band" id="hours">
   <div class="wrap">
-    <p class="eyebrow">Fits your workflow</p>
-    <h2>Keep the tools you already use.</h2>
-    <p class="lead lead--wide">Nothing changes about how your designers model. Cadmium reads what they produce and writes native files.</p>
-    <div class="flowmap" data-inview>
-      <div class="integ-col"><h3>Reads</h3><p>AutoCAD Plant 3D</p><p>MicroStation DGN</p><p>AVEVA E3D and Hexagon S3D</p><p>SmartPlant and AVEVA P&amp;ID</p><p>SolidWorks</p><p>Vendor GA and datasheets</p><p>Scanned PDFs and images</p></div>
-      <svg class="flow-pipes" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 17.7H52V50H100"/><path d="M0 30.4H44V50H100"/><path d="M0 43.1H36V50H100"/><path d="M0 55.7H36V50H100"/><path d="M0 68.4H44V50H100"/><path d="M0 81H52V50H100"/><path d="M0 93.7H58V50H100"/></svg>
-      <div class="flow-mid"><img src="{R}cadmium-brand/icon/cadmium-icon.svg" alt="" width="64" height="64" /><b>One dataset</b><span>Tags, lines and geometry, linked across documents and revisions</span></div>
-      <svg class="flow-pipes" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50H52V17.7H100"/><path d="M0 50H44V30.4H100"/><path d="M0 50H36V43.1H100"/><path d="M0 50H36V55.7H100"/><path d="M0 50H44V68.4H100"/><path d="M0 50H52V81H100"/></svg>
-      <div class="integ-col"><h3>Writes</h3><p>DWG, DXF and DGN, as native entities</p><p>Your title block and standards</p><p>PCF for spool fabrication</p><p>Plant 3D, E3D and S3D equipment; STEP and IGES</p><p>Excel and CSV registers</p><p>CFIHOS-structured handover data</p></div>
+    <p class="eyebrow">Where the hours go</p>
+    <h2>A project is built from documents that are still redrawn and retyped by hand.</h2>
+    <div class="steps hours">
+      <div class="step"><h3>P&amp;IDs</h3><p>Line lists, valve lists and instrument indexes are typed out sheet by sheet, and re-checked every time a revision lands.</p></div>
+      <div class="step"><h3>GA drawings</h3><p>Labels come out of the design tool piled on each other and on the piping. A drafter drags them clear one at a time.</p></div>
+      <div class="step"><h3>Isometrics</h3><p>Generated isometrics are cleaned up by hand, and cleaned up again after every model change.</p></div>
+      <div class="step"><h3>Lidar scans</h3><p>A scan of an existing plant is millions of points with no names. Someone has to pick out each pipe, fitting and valve.</p></div>
     </div>
-    <p class="connects"><b>Connects to</b> SharePoint &middot; Aconex &middot; ProjectWise &middot; SAP &middot; Oracle &middot; REST API</p>
-  </div>
-</section>'''
-
-FIELD = '''<section class="band" id="field">
-  <div class="wrap">
-    <p class="eyebrow">At the workface</p>
-    <h2>Every sheet ends up in someone&rsquo;s hands.</h2>
-    <p class="lead lead--wide">Crews cut, fit and weld from what engineering issues. When a drawing is wrong or late, this is where it costs you.</p>
     <div class="field-grid">
       <figure class="fg-a"><img src="assets/photos/insulation-crew.jpg" alt="Two workers in hard hats fabricating pipe insulation on a table at a process plant, pipework and steel behind them." loading="lazy" /></figure>
       <figure class="fg-b"><img src="assets/photos/welder-mask.jpg" alt="A welder in a mask running a TIG weld on a small-bore pipe spool." loading="lazy" /></figure>
       <figure class="fg-c"><img src="assets/photos/pipeline-trench.jpg" alt="Large-diameter coated pipeline strung along an open trench through woodland." loading="lazy" /></figure>
-      <figure class="fg-d"><img src="assets/photos/flange-weld.jpg" alt="A welder in a mask working on a large flanged nozzle, with sparks at the joint." loading="lazy" /></figure>
+    </div>
+    <p class="vp-cap">Every issued sheet is used on site. Crews cut, fit and weld from what engineering issues, so a wrong or late drawing costs you there.</p>
+  </div>
+</section>'''
+
+MODS_BAND = f'''<section class="band band--alt" id="modules">
+  <div class="wrap">
+    <p class="eyebrow">The modules</p>
+    <h2>Each task is a module in Cadmium Studio.</h2>
+    <p class="lead lead--wide">An engineer uploads a file your project already produces, runs the module, checks the result and downloads it in the format your team works in.</p>
+    {mod_cards()}
+  </div>
+</section>'''
+
+WALK = [
+ ('pid', 'P&amp;IDs', 'From a P&amp;ID set to the tag registers.',
+  'Upload the set as one PDF or as DWG files. Cadmium reads every sheet, finds the line numbers, valves, instruments and equipment, works out which line each item sits on, and follows each line to where it starts and ends.',
+  [('34 sheets', 'read in about 2 minutes'), ('4 registers', 'in one Excel workbook'), ('98%', 'tag accuracy on clean P&amp;IDs')],
+  lambda: clip('pnid', 'P&amp;ID tag extraction', 'PDF in &middot; Excel out', 'A P&amp;ID set is read sheet by sheet: lines traced in colour and tags boxed, then the line list fills in beside the drawing.', 'Select a row and the drawing opens at that tag. Anything that cannot be tied to a line goes on a review list.'),
+  'pid/', 'See P&amp;ID tag extraction'),
+ ('gad', 'GA drawings', 'GA drawings, annotated and ready to issue.',
+  'A GA exported from the design tool arrives with hundreds of labels piled on each other and on the piping. Cadmium moves them clear, removes the duplicates and chains the dimensions, and returns the drawing in its own format.',
+  [('About 10 s', 'a sheet, including the preview'), ('DGN in, DGN out', 'only the annotation changes'), ('1:1 PDF', 'with your line weights')],
+  lambda: ba('product/gad-before.jpg', 'product/gad-after.jpg', 'As exported', 'Cadmium', 'GA drawing cleanup', 'Drag to compare', 'Part of a GA drawing as exported from the design tool, with line labels stacked on each other and on the piping.', 'The same part of the drawing after Cadmium: every label readable, each with a leader to its pipe.'),
+  'gad/', 'See GA drawing cleanup'),
+ ('iso', 'Isometrics', 'Stop redrawing your isometrics.',
+  'A project needs hundreds of isometrics, and each one takes hours to clean up after it comes out of AutoCAD. Cadmium takes the 3D piping model to a finished, annotated isometric on your title block, with the bill of materials.',
+  [('95%', 'less manual rework per isometric'), ('10 min', 'a sheet, including engineer review'), ('Native DWG', 'real CAD entities, editable')],
+  lambda: clip('iso', 'Piping isometrics', 'Model in &middot; DWG out', 'A 3D piping model turns into its centreline, then into a finished isometric with dimensions, tags and callouts.'),
+  'isometrics/', 'See piping isometrics'),
+ ('lidar', 'Lidar scans', 'A lidar scan with every pipe, fitting and valve named.',
+  'A scan of an existing plant arrives as millions of unlabelled points. Cadmium separates the piping from the floor, structure and handrails, and names each part: pipe, elbow, tee, reducer, flanged joint, support and valve.',
+  [('3D segmentation', 'piping apart from steel and floor'), ('Every valve', 'with its type, size and stem direction'), ('Measured', 'between any two points you pick')],
+  lambda: clip('lidar', 'Lidar tagging', 'Point cloud in &middot; labelled parts out', 'A lidar scan of a pipe skid, coloured by part. Valves are clicked one by one and each gets a card with its type, size and operator, then the scan opens in Cadmium Studio with the counts.'),
+  'lidar/', 'See lidar tagging'),
+]
+def walk():
+    bar = ''.join(f'<a href="#w-{k}"><i>{i+1:02d}</i>{t}</a>' for i, (k, t, *_) in enumerate(WALK))
+    steps = ''
+    for i, (k, t, h, p, facts, media, href, cta) in enumerate(WALK):
+        fx = ''.join(f'<div><b>{a}</b><span>{b}</span></div>' for a, b in facts)
+        steps += f'''<article class="walk-step{' flip' if i % 2 else ''}" id="w-{k}">
+        <div class="walk-copy"><span class="walk-k">Module {i+1} &middot; {MOD[k][2]}</span><h3>{h}</h3><p>{p}</p><div class="walk-facts">{fx}</div><a href="{href}">{cta} &rarr;</a></div>
+        <div>{media()}</div>
+      </article>'''
+    return f'''<section class="walk" id="walk">
+  <div class="wrap"><p class="eyebrow">See them run</p><h2>Four modules, on real drawings and scans.</h2></div>
+  <nav class="walk-bar" aria-label="Modules"><div class="wrap">{bar}</div></nav>
+  <div class="wrap">{steps}</div>
+</section>'''
+
+STUDIO_BAND = f'''<section class="band band--dark has-flow" id="studio" data-flow>
+  <div class="wrap studio-grid">
+    <div>
+      <p class="eyebrow">Cadmium Studio</p>
+      <h2>Nothing to install. It opens in the browser, even on your phone.</h2>
+      <p class="lead">Cadmium Studio is a web address. An engineer uploads a file, runs a module, checks the result against the source, adjusts it and downloads it.</p>
+      <div class="trust-grid">
+        <div><b>Results you can edit</b><span>Move, retype or delete labels, dimensions and balloons before download.</span></div>
+        <div><b>Native files out</b><span>DWG, DXF, DGN, PDF and Excel, for AutoCAD, MicroStation and Excel.</span></div>
+        <div><b>Tablet and phone</b><span>The same drawings and registers open on site, with no CAD licence.</span></div>
+        <div><b>The engineer signs off</b><span>Cadmium prepares the work. A qualified engineer signs off each result.</span></div>
+      </div>
+      <div class="hq-actions" style="margin-top:28px"><a class="btn btn--on-dark btn--sm" href="studio/">Tour Cadmium Studio</a><a class="btn btn--line-dark btn--sm" href="https://app.cadmium-ai.com">Sign in</a></div>
+    </div>
+    <div class="devices" aria-label="Cadmium Studio on a desktop, a tablet and a phone">
+      <div class="dv-desk"><img src="assets/product/studio-3d.jpg" width="1800" height="1125" alt="Cadmium Studio in a desktop browser, showing a 3D piping model with its properties." loading="lazy" /></div>
+      <div class="dv-tab"><img src="assets/product/studio-tablet.jpg" width="1800" height="1252" alt="The same project on a tablet." loading="lazy" /></div>
+      <div class="dv-phone"><img src="assets/product/studio-phone.jpg" width="900" height="1948" alt="A line list on a phone." loading="lazy" /></div>
+    </div>
+  </div>
+</section>'''
+
+YOURS_BAND = f'''<section class="band band--alt" id="yours">
+  <div class="wrap yours-grid">
+    <div>
+      <p class="eyebrow">Module 5 &middot; Yours?</p>
+      <h2>The next module is the task you choose.</h2>
+      <p class="lead">Each module started as a task engineers repeat by hand on every project. If your teams have another, we build a module for it and add it to your workspace.</p>
+      <h4 class="mod-k" style="margin-top:24px">A good candidate</h4>
+      <ul class="ticks">
+        <li>Is done by hand many times on every project</li>
+        <li>Follows your standards, or rules a drafter could explain</li>
+        <li>Starts from files you already have</li>
+        <li>Gives a result an engineer can check against the source</li>
+      </ul>
+    </div>
+    <div class="steps steps--5" style="margin-top:6px">
+      <div class="step"><h3>Choose</h3><p>Your lead engineer names the task and shows what a finished result looks like.</p></div>
+      <div class="step"><h3>Samples</h3><p>You share a few inputs, with the results your team issued from them.</p></div>
+      <div class="step"><h3>Build</h3><p>We build the module and run it on those samples until its output matches yours.</p></div>
+      <div class="step"><h3>Review</h3><p>Your engineers run it on new files and check the results against their own work.</p></div>
+      <div class="step"><h3>Use</h3><p>The module appears in Cadmium Studio beside the others.</p></div>
     </div>
   </div>
 </section>'''
 
 SEC_BAND = '''<section class="band band--dark has-flow" id="trust" data-flow>
   <div class="wrap">
-    <p class="eyebrow">Security</p>
-    <h2>Built for client-confidential drawings.</h2>
+    <p class="eyebrow">Deployment and security</p>
+    <h2>Cadmium Cloud, or your own infrastructure.</h2>
     <div class="trust-grid">
-      <div><b>Encrypted throughout</b><span>at rest and in transit</span></div>
-      <div><b>Your cloud or on-premises</b><span>including air-gapped sites</span></div>
-      <div><b>Never used for training</b><span>your data stays yours</span></div>
-      <div><b>SSO, roles and audit logs</b><span>project by project</span></div>
+      <div><b>Cadmium Cloud</b><span>hosted in India, nothing to install</span></div>
+      <div><b>Your cloud</b><span>your AWS, Azure or Google Cloud account</span></div>
+      <div><b>Your data centre</b><span>on a server inside your network, offline</span></div>
+      <div><b>No third-party AI</b><span>drawings never go to an outside AI service</span></div>
     </div>
     <a class="btn btn--line-dark btn--sm" href="security/" style="margin-top:22px">Read about security</a>
   </div>
 </section>'''
 
-COST = '''<section class="band band--alt" id="cost">
-  <div class="wrap">
-    <div class="cost-grid">
-      <div>
-        <p class="eyebrow">The cost of redrawing</p>
-        <h2>What isometrics cost you today.</h2>
-        <p class="lead">Every revision sends the same sheets back to the same drafters. Put in your own numbers.</p>
-      </div>
-      <form class="cost-calc" id="costCalc"  autocomplete="off" onsubmit="return false">
-        <div class="field"><label for="cIso">Isometrics on the project</label><input id="cIso" type="number" min="0" value="2400" /></div>
-        <div class="field"><label for="cHrs">Hours per isometric today</label><input id="cHrs" type="number" min="0" step="0.25" value="2" /></div>
-        <div class="field"><label for="cRev">Average revisions per sheet</label><input id="cRev" type="number" min="0" step="0.5" value="2" /></div>
-        <div class="field"><label for="cRate">Loaded rate, USD per hour</label><input id="cRate" type="number" min="0" value="35" /></div>
-        <div class="cost-out">
-          <div><span>Hours returned to the project</span><b id="cHours">0</b></div>
-          <div><span>Saved at your rate</span><b id="cSaved">0</b></div>
-          <div class="cost-bars"><em>Today</em><i><u id="cBarA"></u></i><b id="cA"></b><em>With Cadmium</em><i><u id="cBarB" class="good"></u></i><b id="cB"></b></div>
-          <p>Assumes 10 minutes per sheet with Cadmium, including review, and half the original effort for each manual revision.</p>
-        </div>
-      </form>
-    </div>
-  </div>
-</section>'''
-
+PF = lambda b, s, viz: f'<div class="pf"><b>{b}</b><span>{s}</span>{viz}</div>'
+BARS = lambda a, w: f'<div class="pf-viz"><em>{a}</em><i><u style="--w:100%" class="slow"></u></i><em>Cadmium</em><i><u style="--w:{w}%"></u></i></div>'
 home = f'''<section class="hq hq--photo" id="top">
   <div class="hq-photo" aria-hidden="true"></div>
   <div class="wrap hq-copy">
     <div>
       <p class="eyebrow">AI for engineering</p>
       <h1>Engineering deliverables, without the rework.</h1>
-      <p class="lead">Cadmium connects P&amp;IDs, 3D models, isometrics and MTOs, so your engineers review finished work instead of redrawing it.</p>
+      <p class="lead">Cadmium reads P&amp;IDs, GA drawings, 3D piping models and lidar scans, and produces the registers, sheets and labelled scans your engineers would otherwise prepare by hand. They review the result.</p>
       <div class="hq-actions">
         <a class="btn btn--on-dark" href="#contact">Start a pilot</a>
-        <a class="btn btn--line-dark" href="#lifecycle">See it across the project</a>
+        <a class="btn btn--line-dark" href="#modules">See the modules</a>
       </div>
     </div>
   </div>
 <div class="proof proof--over" aria-label="Results"><div class="wrap proof-row">
-  <div class="pf"><b><span class="count" data-to="95">95</span>%</b><span>less manual rework per isometric</span><div class="pf-viz"><em>Manual</em><i><u style="--w:100%" class="slow"></u></i><em>Cadmium</em><i><u style="--w:5%"></u></i></div></div>
-  <div class="pf"><b><span class="count" data-to="10">10</span> min</b><span>per sheet, including engineer review</span><div class="pf-viz"><em>Today</em><i><u style="--w:100%" class="slow"></u></i><em>Cadmium</em><i><u style="--w:8%"></u></i></div></div>
-  <div class="pf"><b><span class="count" data-to="98">98</span>%</b><span>tag accuracy reading clean P&amp;IDs</span><div class="pf-viz pf-dots">'''+'<s></s>'*49+'<s class="miss"></s>'+f'''</div></div>
-  <div class="pf"><b>Native</b><span>DWG and DXF, editable in your CAD tools</span><div class="pf-viz pf-file"><code>ISO-008_RevB.dwg</code><code>MTO_Area200.xlsx</code></div></div>
+  {PF('<span class="count" data-to="34">34</span> sheets', 'of P&amp;IDs read into four registers in about 2 minutes', BARS('By hand', 3))}
+  {PF('~<span class="count" data-to="10">10</span> s', 'to clear every label on a GA sheet', BARS('Drafter', 4))}
+  {PF('<span class="count" data-to="95">95</span>%', 'less manual rework per isometric', BARS('Manual', 5))}
+  {PF('Every valve', 'named in a lidar scan, with its type and size', '<div class="pf-viz pf-file"><code>Globe valve &middot; NPS 2&frac12;</code><code>Elbow &middot; Tee &middot; Flange</code></div>')}
 </div></div>
 </section>
 
-
+{HOURS}
+{MODS_BAND}
+{walk()}
+{STUDIO_BAND}
+{FILES_BAND}
+{YOURS_BAND}
 {lifecycle()}
-{walkthrough()}
-{FIELD}
-{COST}
-{INTEG}
 {SEC_BAND}'''
 page('', 'Cadmium — AI for engineering',
-     'Cadmium connects P&amp;IDs, 3D models, isometrics and MTOs for EPC contractors, so engineers review finished work instead of redrawing it.', 'home', home,
+     'Cadmium reads P&amp;IDs, GA drawings, 3D piping models and lidar scans, and produces the registers, sheets and labelled scans engineers would otherwise prepare by hand.', 'home', home,
      '''<script>
   (function () { var h = location.hash.slice(1);
     if (['problem', 'compare', 'product', 'viewer', 'savings'].indexOf(h) >= 0) location.replace('isometrics/#' + h); })();
 </script>
 <script src="demos/home.js"></script>''')
 
-MOCK_OF = dict(greenfield='equip', feed='pid', detailed='iso', procurement='mto', construction='site', brownfield='pid')
-# Solutions
+# ── project phases ──────────────────────────────────────────────────────
 for k, p in PHASES.items():
-    m, m2 = p['module'], p.get('module2')
-    also2 = f' &ensp; <a href="{{R}}{m2[1]}">{m2[0]} &rarr;</a>' if m2 else ''
-    outs = ''.join(f'<div class="pf"><b>{a}</b><span>{b}</span></div>' for a, b in p['outcomes'])
-    rows = ''.join(f'<tr><td>{a}</td><td>{b}</td><td>{c}</td></tr>' for a, b, c in p['rows'])
-    others = ''.join(f'<a href="{{R}}phases/{o}/" class="{"on" if o == k else ""}">{phase_icon(o)}{q["n"]}</a>' for o, q in (STAGES_ONLY if k not in PROJECT_TYPES else {t: PHASES[t] for t in PROJECT_TYPES}).items())
-    body = f'''<section class="sub-hero has-photo" style="background-image:url('{{R}}assets/photos/{PHOTO_OF[k]}.jpg')"><div class="wrap">
+    n1, h1, _ = mod_link(p['module'])
+    also2 = ''
+    if p.get('module2'):
+        n2, h2, _ = mod_link(p['module2'])
+        also2 = f' &ensp; <a href="{R}{h2}">{n2} &rarr;</a>'
+    others = ''.join(f'<a href="{R}phases/{o}/" class="{"on" if o == k else ""}">{phase_icon(o)}{q["n"]}</a>' for o, q in (STAGES_ONLY if k not in PROJECT_TYPES else {t: PHASES[t] for t in PROJECT_TYPES}).items())
+    if p['media']:
+        src, lab, right = p['media']
+        media = shot(src, lab, right, '')
+    else:
+        media = f'<div data-mock="equip" data-root="{R}"></div>'
+    body = f'''<section class="sub-hero has-photo" style="background-image:url('{R}assets/photos/{PHOTO_OF[k]}.jpg')"><div class="wrap">
     <nav class="phase-rail" aria-label="{'Project types' if k in PROJECT_TYPES else 'Project phases'}">{others}</nav>
     <div class="sub-grid">
       <div>
         <p class="eyebrow">{'Project type' if k in PROJECT_TYPES else p["title"]}</p>
         <h1>{p["h1"]}</h1>
         <p class="lead">{p["lead"]}</p>
-        <div class="hq-actions"><a class="btn btn--on-dark" href="#contact">Start a pilot</a><a class="btn btn--line-dark" href="{{R}}{m[1]}">See {m[0]} live</a></div>
+        <div class="hq-actions"><a class="btn btn--on-dark" href="#contact">Start a pilot</a><a class="btn btn--line-dark" href="{R}{h1}">See {n1}</a></div>
       </div>
-      <div data-mock="{MOCK_OF[k]}" data-root="{{R}}"></div>
+      <div>{media}</div>
     </div>
   </div></section>
-  <section class="proof proof--light"><div class="wrap proof-row proof-row--{len(p["outcomes"])}">{outs}</div></section>
+  {proof_light(p["outcomes"])}
   <section class="band"><div class="wrap">
     <p class="eyebrow">Deliverables</p>
     <h2>What changes on the job.</h2>
-    <div class="table-wrap"><table class="ltable"><thead><tr><th>Deliverable</th><th>Today</th><th>With Cadmium</th></tr></thead><tbody>{rows}</tbody></table></div>
-    <p class="also">Solutions used in this phase: <a href="{{R}}{m[1]}">{m[0]} &rarr;</a>{also2}</p>
+    {rows_table(p["rows"], ('Deliverable', 'Today', 'With Cadmium'))}
+    <p class="also">Modules used in this phase: <a href="{R}{h1}">{n1} &rarr;</a>{also2}</p>
   </div></section>'''
     title = re.sub('<[^>]+>', '', p['title'])
-    page(f'phases/{k}', f'{title} — Cadmium', re.sub('&amp;', '&amp;', p['lead']), k, body)
+    page(f'phases/{k}', f'{title} — Cadmium', p['lead'], k, body)
 
-# Platform
-platform = '''<section class="sub-hero has-photo" style="background-image:url('{R}assets/photos/pipeline-joints.jpg')"><div class="wrap">
-    <p class="eyebrow">Platform</p>
-    <h1>Every engineering document, as one dataset.</h1>
-    <p class="lead lead--wide">Cadmium reads the documents your project already produces, links them through the tags, lines and geometry they share, and writes finished deliverables back out.</p>
+# ── Cadmium Studio ──────────────────────────────────────────────────────
+STUDIO_SHOTS = [('pnid', 'P&amp;ID registers', 'product/studio-pnid.jpg', 'Feed preparation P&amp;ID', 'Line list beside the sheet'),
+                ('gad', 'GA drawing', 'product/studio-gad.jpg', 'GA-PLAN-06', 'Cleaned, ready to download'),
+                ('iso', 'Isometric', 'product/studio-iso.jpg', 'DM water section', 'Isometric on the title block'),
+                ('3d', '3D model', 'product/studio-3d.jpg', 'Carbonation system piping', 'The model the isometrics come from')]
+tabs = ''.join(f'<button type="button" role="tab" data-shot="{k}" aria-selected="{"true" if i == 0 else "false"}" class="{"on" if i == 0 else ""}">{t}</button>' for i, (k, t, *_) in enumerate(STUDIO_SHOTS))
+pics = ''.join(f'<div data-pic="{k}"{"" if i == 0 else " hidden"}>{shot(src, lab, right, "Cadmium Studio: " + t)}</div>' for i, (k, t, src, lab, right) in enumerate(STUDIO_SHOTS))
+studio = f'''{sub_hero('pipeline-joints', 'Cadmium Studio', 'Nothing to install. It opens in the browser.',
+  'Cadmium Studio is where every module runs. An engineer uploads a file, runs a module, checks the result against the source, adjusts it and downloads it, from a desktop, a tablet or a phone.',
+  shot('product/studio-3d.jpg', 'app.cadmium-ai.com', 'Cadmium Studio', 'Cadmium Studio in the browser: a project explorer, a 3D piping model and its properties.', zoom=True),
+  '<a class="btn btn--on-dark" href="https://app.cadmium-ai.com">Open Cadmium Studio</a><a class="btn btn--line-dark" href="#contact">Start a pilot</a>')}
+  {proof_light([('Results you can edit', 'labels, dimensions and balloons, before download'), ('Native files out', 'DWG, DXF, DGN, PDF and Excel'), ('Tablet and phone', 'no CAD licence on site'), ('The engineer signs off', 'every register, sheet and scan')])}
+  <section class="band"><div class="wrap">
+    <p class="eyebrow">Upload, check, download</p>
+    <h2>Every module, in one place.</h2>
+    <p class="lead lead--wide">Inputs on one side, outputs on the other, and the source a click away. Select a row in a register and the drawing opens at that tag.</p>
+    <div data-shots><div class="shot-tabs" role="tablist" aria-label="Screens">{tabs}</div>{pics}</div>
   </div></section>
   <section class="band band--alt"><div class="wrap">
-    <p class="eyebrow">How it fits together</p>
-    <h2>Read, connect, generate, check.</h2>
-    <div class="steps">
-      <div class="step"><h3>Read</h3><p>3D models, P&amp;IDs and scanned drawings become structured data, with a link back to the source.</p></div>
-      <div class="step"><h3>Connect</h3><p>Tags, lines and geometry join into one graph of the plant, across documents and revisions.</p></div>
-      <div class="step"><h3>Generate</h3><p>Isometrics, MTOs, registers and models are produced on your templates and standards.</p></div>
-      <div class="step"><h3>Check</h3><p>Every output is verified against its sources, and conflicts go to an engineer for review.</p></div>
+    <p class="eyebrow">Results you can edit</p>
+    <h2>Adjust it before you issue it.</h2>
+    <div class="walk-step" style="border:0;padding-block:20px 0">
+      <div class="walk-copy"><p>Cadmium prepares the result. Your engineer still has the last word: a label dragged somewhere else keeps its leader, and the change is kept as a manual edit when the sheet is printed for issue.</p>
+        <ul><li>Move, retype or delete labels, dimensions and balloons</li><li>Compare the result with its source, side by side</li><li>Download the same DGN or DWG you uploaded, plus a 1:1 PDF</li></ul></div>
+      <div>{shot('product/gad-edit.jpg', 'GA-PLAN-06', 'Label moved &middot; saved as a manual edit', 'A GA drawing open in Cadmium Studio with a label being moved by hand.')}</div>
+    </div>
+  </div></section>
+  <section class="band band--dark"><div class="wrap studio-grid">
+    <div>
+      <p class="eyebrow">On site</p>
+      <h2>The same drawings, on a tablet or a phone.</h2>
+      <p class="lead">Studio is a web page, so the sheets and registers open wherever someone has a browser. Nobody on site needs a CAD licence to read the current drawing.</p>
+    </div>
+    <div class="devices" style="padding:0 0 0 18%">
+      <div class="dv-desk" style="border-radius:16px;border:8px solid #1b2232"><img src="{R}assets/product/studio-tablet.jpg" width="1800" height="1252" alt="Cadmium Studio on a tablet." loading="lazy" /></div>
+      <div class="dv-phone" style="left:0;bottom:-6%;width:27%"><img src="{R}assets/product/studio-phone.jpg" width="900" height="1948" alt="A line list in Cadmium Studio on a phone." loading="lazy" /></div>
+    </div>
+  </div></section>
+  <section class="band"><div class="wrap yours-grid">
+    <div>
+      <p class="eyebrow">Sharing</p>
+      <h2>A private workspace for each engineer.</h2>
+      <p class="lead">A new project is visible only to the engineer who created it. To show the work, or to work on it with colleagues, the owner shares the project.</p>
+      <div class="levels" style="grid-template-columns:1fr;gap:12px">
+        <div class="level"><div class="avs"><i>RM</i></div><h3>Only you</h3><p>Every new project starts private.</p></div>
+        <div class="level"><div class="avs"><i>RM</i><i>AR</i><i>VS</i></div><h3>Chosen colleagues</h3><p>The owner adds people by name and chooses who can view and who can edit.</p></div>
+        <div class="level"><div class="avs"><i>RM</i><i>AR</i><i>VS</i><i>SI</i><i>AN</i><i>+40</i></div><h3>Your whole organisation</h3><p>The owner lets everyone in the organisation view, or everyone edit.</p></div>
+      </div>
+    </div>
+    <div>{shot('product/share.jpg', 'Share project', 'Unit 300 &middot; Demo plant', 'The share dialog in Cadmium Studio, with the organisation set to view and two colleagues added by name.')}</div>
+  </div></section>
+  {FILES_BAND.replace('band" id="files"', 'band band--alt" id="files"', 1).replace('src="assets/', 'src="{R}assets/')}
+  <section class="band"><div class="wrap">
+    <p class="eyebrow">Modules</p>
+    <h2>What runs in Studio today.</h2>
+    {mod_cards(skip='none')}
+  </div></section>'''
+page('studio', 'Cadmium Studio — Cadmium', 'Cadmium Studio runs in the browser: upload a P&amp;ID, GA drawing, piping model or lidar scan, check the result against its source, edit it and download native files.', 'studio', studio,
+     closing=dict(h2='Get accounts for your engineers.'))
+
+# The platform page became the Studio page.
+os.makedirs('platform', exist_ok=True)
+open('platform/index.html', 'w').write('<!DOCTYPE html><meta charset="utf-8"><title>Moved</title><link rel="canonical" href="/studio/"><meta http-equiv="refresh" content="0; url=../studio/"><a href="../studio/">This page has moved.</a>\n')
+
+# ── lidar tagging ───────────────────────────────────────────────────────
+PARTS = [('Pipe', '#3b82f6'), ('Elbow', '#22d3ee'), ('Tee / branch', '#a3e635'), ('Reducer', '#f59e0b'), ('Flanged joint', '#f97316'), ('Support', '#a78bfa'),
+         ('Valve, actuated', '#ef4444'), ('Valve, handwheel', '#ec4899'), ('Valve, lever', '#facc15'), ('Valve, no operator', '#10b981'), ('Floor', '#64748b'), ('Structure', '#94a3b8'), ('Handrail', '#cbd5e1')]
+parts = ''.join(f'<span style="--c:{c}">{n}</span>' for n, c in PARTS)
+lidar = f'''{sub_hero('refinery-dusk', 'Lidar tagging', 'A lidar scan with every pipe, fitting and valve named.',
+  'A scan of an existing plant arrives as millions of unlabelled points. Cadmium separates the piping from the floor, structure and handrails, and names each part: pipe, elbow, tee, reducer, flanged joint, support and valve.',
+  clip('lidar', 'Lidar tagging', 'Point cloud in &middot; labelled parts out', 'A lidar scan of a pipe skid, coloured by part, with valves clicked one by one and their details shown.'))}
+  {proof_light([('3D segmentation', 'piping separated from floor, structure and handrails'), ('Valve and fitting detection', 'each valve with its type, pipe size and stem direction'), ('Measured in the scan', 'the distance between any two points you pick')])}
+  <section class="band"><div class="wrap">
+    <p class="eyebrow">What it finds</p>
+    <h2>Millions of points, each with a name.</h2>
+    <p class="lead lead--wide">Every point in the scan is given a part. Switch between the scan&rsquo;s own colours and the parts, pick a valve to see what it is, or measure between two points.</p>
+    <div class="pics2">
+      {shot('product/lidar-scan.jpg', 'In scan colour', 'A lever valve on a 5-inch pipe', 'A lidar scan in its own colours, with one lever valve and its pipe highlighted in yellow.')}
+      {shot('product/lidar-parts.jpg', 'Coloured by part', 'Pipes, fittings and valves', 'The same kind of scan coloured by part: pipes, elbows, tees, flanged joints, supports and valves each in their own colour.')}
+    </div>
+    <div class="parts" aria-label="Parts Cadmium labels">{parts}</div>
+  </div></section>
+  <section class="band band--alt"><div class="wrap">
+    <p class="eyebrow">Deliverables</p>
+    <h2>What changes on the job.</h2>
+    {rows_table([('Piping in a scan', 'Picked out by hand in point-cloud software', 'Separated from floor, structure and handrails'), ('Fittings', 'Traced and counted one by one', 'Elbows, tees, reducers, flanges and supports, labelled'), ('Valve survey', 'Walked down on site', 'Each valve with its type, pipe size and stem direction'), ('Site measurements', 'Taken again with a tape', 'Measured between any two points in the scan'), ('Hand-over to your tools', 'Exported and relabelled', 'Labelled points for QGIS, CloudCompare, ArcGIS Pro or FME')])}
+  </div></section>
+  <section class="band"><div class="wrap">
+    <p class="eyebrow">Files</p>
+    <h2>The scans you already have.</h2>
+    <div class="notes3">
+      <div><b>You upload</b><span>{chips('E57 RCS LAS LAZ PTS COPC')}</span></div>
+      <div><b>You download</b><span>Labelled points, plus the parts and valves as a register.</span></div>
+      <div><b>Opens in</b><span>QGIS, CloudCompare, ArcGIS Pro and FME, or in Cadmium Studio in the browser.</span></div>
+    </div>
+    <p class="also">Also for existing plants: <a href="{R}phases/brownfield/">brownfield and revamps &rarr;</a> &ensp; <a href="{R}pid/">P&amp;ID tag extraction &rarr;</a> &ensp; <a href="{R}3d-from-2d/">3D from 2D &rarr;</a></p>
+  </div></section>'''
+page('lidar', 'Lidar tagging — Cadmium', 'Cadmium segments lidar scans of existing plants into pipes, elbows, tees, reducers, flanged joints, supports and valves, with each valve&rsquo;s type, size and stem direction.', 'lidar', lidar,
+     closing=dict(h2='Have a scan nobody has labelled?', lead='Send us a scan of part of an existing plant. We run it with your team, so your engineers can check the parts and valves against what they know is there.'))
+
+# ── GA drawing cleanup ──────────────────────────────────────────────────
+gad_rows = [('Label placement', 'Dragged clear one at a time', 'Solved across the whole sheet, clear of piping and dimensions'), ('Duplicate notes', 'Found and deleted by eye', 'Removed automatically'), ('Matchline dimensions', 'Rebuilt by the drafter', 'Chained in your drafter&rsquo;s style'), ('Margin entries', 'Typed up the sheet edge', 'Moved and aligned for you'), ('Last changes', 'Back into the CAD tool', 'Moved by hand in the browser, kept as manual edits'), ('Issue set', 'Exported and checked by hand', 'The same DGN or DWG, and a 1:1 PDF')]
+gad = f'''{sub_hero('insulation-crew', 'GA drawing cleanup', 'GA drawings, annotated and ready to issue.',
+  'A GA exported from the design tool arrives with hundreds of labels piled on each other and on the piping. Cadmium moves them clear, removes the duplicates and chains the dimensions, and returns the drawing in its own format, DGN or DWG.',
+  ba('product/gad-before.jpg', 'product/gad-after.jpg', 'As exported', 'Cadmium', 'GA-PLAN-06', 'Drag to compare', 'Part of a GA drawing as exported, with labels stacked on each other and on the piping.', 'The same area after cleanup: every label readable, with a leader to its pipe.'))}
+  {proof_light([('About 10 s', 'a sheet, including the preview'), ('DGN in, DGN out', 'only the annotation in your file is changed'), ('1:1 PDF', 'with your line weights and line styles')])}
+  <section class="band"><div class="wrap">
+    <div class="walk-step" style="border:0;padding-block:0">
+      <div class="walk-copy"><span class="walk-k">From upload to issue</span><h3>Drop in the DGN. Download the DGN.</h3>
+        <p>Upload the drawing as your design tool exported it. Cadmium reads the annotation layer, places every label clear of the piping, dimensions and other labels, and draws a leader back to its pipe. Nothing else in the file is touched.</p>
+        <ul><li>Every label readable, each with a leader to its pipe</li><li>Duplicates removed, dimensions chained at the matchlines</li><li>Margin entries in your drafter&rsquo;s style</li></ul></div>
+      <div><figure class="viewport viewport--light"><figcaption class="vp-label"><b>GA drawing cleanup</b><span>DGN in &middot; DGN out</span></figcaption><video class="vp-media" data-auto preload="none" muted loop playsinline poster="{R}assets/product/gad-run.jpg" aria-label="A DGN is dropped in, the piled-up labels are shown close up, and the cleaned sheet wipes across."><source src="{R}assets/product/gad-run.mp4" type="video/mp4" /></video></figure></div>
+    </div>
+  </div></section>
+  <section class="band band--alt"><div class="wrap">
+    <div class="walk-step flip" style="border:0;padding-block:0">
+      <div class="walk-copy"><span class="walk-k">In Cadmium Studio</span><h3>Your drafter still has the last word.</h3>
+        <p>Open the cleaned drawing in the browser and drag any label somewhere else. Its leader follows, and the change is kept as a manual edit when the sheet is printed to the issue.</p>
+        <ul><li>Before and after, split or side by side</li><li>Manual edits kept through a re-run</li><li>Download DGN, DWG, DXF or PDF</li></ul></div>
+      <div>{shot('product/gad-edit.jpg', 'GA-PLAN-06', 'Label moved &middot; saved as a manual edit', 'A GA drawing in Cadmium Studio with a label being moved by hand.')}</div>
     </div>
   </div></section>
   <section class="band"><div class="wrap">
-    <p class="eyebrow">Solutions</p>
-    <h2>Start with one. They share the same data.</h2>
-    <article class="prod"><div><h3>Isometrics</h3><p>A 3D model to a finished, annotated isometric on your template, with bill of materials, spool data and automatic revision comparison.</p><div class="prod-actions"><a class="btn btn--primary btn--sm" href="{R}isometrics/">Watch the pipeline run</a></div></div><div data-mock="iso" data-root="{R}"></div></article>
-    <article class="prod"><div><h3>GAD annotation</h3><p>Annotates the GAs you extract from your design tool: labels clear of piping, chained dimensions, margin entries, in your native DGN with a 1:1 PDF.</p><div class="prod-actions"><a class="btn btn--primary btn--sm" href="{R}gad/">See GAD annotation</a></div></div><div data-mock="gad" data-root="{R}"></div></article>
-    <article class="prod"><div><h3>Equipment 3D modelling</h3><p>Vendor GAs and datasheets become accurate 3D equipment with nozzles, ready to place in Plant 3D, E3D or S3D, or as neutral STEP and IGES.</p><div class="prod-actions"><a class="btn btn--primary btn--sm" href="{R}equipment/">See equipment modelling</a></div></div><div data-mock="equip" data-root="{R}"></div></article>
-    <article class="prod"><div><h3>P&amp;ID intelligence</h3><p>Scanned or native P&amp;IDs into symbols, tags and connectivity, with line lists, valve lists and isolation answers on tap.</p><div class="prod-actions"><a class="btn btn--primary btn--sm" href="{R}pid/">Try the live demo</a></div></div><div data-mock="pid" data-root="{R}"></div></article>
-    <article class="prod"><div><h3>3D from 2D</h3><p>General arrangements and legacy drawings into 3D models and pipe routes, with conflicts between drawings marked before they reach site.</p><div class="prod-actions"><a class="btn btn--primary btn--sm" href="{R}3d-from-2d/">Try the live demo</a></div></div><a class="prod-shot" href="{R}3d-from-2d/" aria-label="3D from 2D"><img src="{R}assets/posters/3d-from-2d.png" alt="" loading="lazy" /></a></article>
-  </div></section>
-  ''' + INTEG.replace('band"', 'band band--alt"', 1)
-page('platform', 'Platform — Cadmium', 'Cadmium reads, connects, generates and checks engineering documents as one dataset, across P&amp;IDs, 3D models, isometrics and MTOs.', 'platform', platform)
+    <p class="eyebrow">Deliverables</p>
+    <h2>What changes on the job.</h2>
+    {rows_table(gad_rows)}
+  </div></section>'''
+page('gad', 'GA drawing cleanup — Cadmium', 'Cadmium cleans up the GA drawings your design tool exports: labels moved clear of the piping, duplicates removed and dimensions chained, back in DGN or DWG with a 1:1 PDF.', 'gad', gad,
+     closing=dict(h2='Send us a GA as it comes out of the design tool.'))
 
-# Teams
-ROLES = [
- ('Piping leads', 'Your designers stop cleaning up drawings.', ['Finished isometrics on your drafting standard', 'Native files your team can still edit', 'Review time spent on engineering, not layout'], 'detailed'),
- ('Engineering managers', 'More deliverables from the team you have.', ['Man-hours per sheet you can plan around', 'Revision turnaround measured in minutes', 'A consistent standard across offices and subcontractors'], 'detailed'),
- ('Project directors', 'Fewer late surprises on cost and schedule.', ['Isometric issue dates that hold', 'MTO changes visible the day they happen', 'Less rework reaching fabrication and site'], 'procurement'),
- ('Digital and IT', 'Something you can actually approve.', ['Deploy in your cloud or on-premises', 'SSO, roles and full audit logs', 'A documented API into your existing systems'], 'security'),
-]
-cards = ''
-ROLE_PHOTO = {'Piping leads': 'welder-mask', 'Engineering managers': 'pipefitters', 'Project directors': 'pipeline-trench', 'Digital and IT': 'plant-stacks'}
-for t, h, pts, link in ROLES:
-    href = 'security/' if link == 'security' else f'phases/{link}/'
-    lis = ''.join(f'<li>{x}</li>' for x in pts)
-    cards += f'<article class="role"><img src="{{R}}assets/photos/{ROLE_PHOTO[t]}.jpg" alt="" loading="lazy" /><p class="eyebrow">{t}</p><h3>{h}</h3><ul>{lis}</ul><a href="{{R}}{href}">Read more &rarr;</a></article>'
-page('teams', 'Teams — Cadmium', 'What Cadmium changes for piping leads, engineering managers, project directors and digital teams at EPC contractors.', 'teams',
- f'''<section class="sub-hero has-photo" style="background-image:url('{{R}}assets/photos/pipefitters.jpg')"><div class="wrap">
-    <p class="eyebrow">Teams</p>
-    <h1>The same platform, a different day for each team.</h1>
-    <p class="lead lead--wide">Designers, managers, directors and IT each need something different from it.</p>
-  </div></section>
-  <section class="band band--alt"><div class="wrap"><div class="roles">{cards}</div></div></section>''')
-
-# Security
-FAQ = [
- ('Is our data used to train models?', 'No. Customer drawings and models are never used to train models shared with other customers.'),
- ('Where is our data stored?', 'In the region you choose, or entirely inside your own environment. Data never leaves it without your approval.'),
- ('Can it run without internet access?', 'Yes. The on-premises edition runs on air-gapped networks, with updates delivered as signed packages.'),
- ('How do we delete a project?', 'Project owners can delete a project at any time. Data is purged from storage and backups within 30 days.'),
- ('Can we restrict access by project?', 'Yes. Access is role-based and set per project, including for joint-venture partners and subcontractors.'),
- ('Will you complete our security questionnaire?', 'Yes. We respond to vendor security reviews and can walk your team through our controls under NDA.'),
-]
-faq = ''.join(f'<details class="faq"><summary>{q}</summary><p>{a}</p></details>' for q, a in FAQ)
-page('security', 'Security — Cadmium', 'Deployable in your cloud or on-premises, encrypted at rest and in transit, with customer data never used for model training.', 'security',
- f'''<section class="sub-hero has-flow" data-flow><div class="wrap">
-    <p class="eyebrow">Security</p>
-    <h1>Your client&rsquo;s drawings stay under your control.</h1>
-    <p class="lead lead--wide">EPC projects run under strict confidentiality terms. Cadmium is built to meet them, wherever you need it to run.</p>
-  </div></section>
-  <section class="band band--dark"><div class="wrap">
-    <div class="trust-grid">
-      <div><b>Your environment</b><span>cloud, your tenancy or on-premises</span></div>
-      <div><b>Project-level access</b><span>roles, SSO and audit logs</span></div>
-      <div><b>AES-256 and TLS 1.2+</b><span>encrypted at rest and in transit</span></div>
-      <div><b>No model training</b><span>on your data, ever</span></div>
-    </div>
-  </div></section>
-  <section class="band"><div class="wrap">
-    <p class="eyebrow">Deployment</p>
-    <h2>Run it where your contract says it must run.</h2>
-    <div class="boundary" data-inview aria-hidden="true"><svg viewBox="0 0 1000 170">
-      <rect class="b-zone" x="210" y="14" width="580" height="142" rx="10"/><text x="228" y="38">Your environment</text>
-      <g class="b-box"><rect x="256" y="66" width="130" height="58" rx="6"/><text x="321" y="100" text-anchor="middle">Drawings</text></g>
-      <g class="b-box b-core"><rect x="436" y="66" width="130" height="58" rx="6"/><text x="501" y="100" text-anchor="middle">Cadmium</text></g>
-      <g class="b-box"><rect x="616" y="66" width="130" height="58" rx="6"/><text x="681" y="100" text-anchor="middle">Deliverables</text></g>
-      <path class="b-flow" d="M386 95H436M566 95H616"/>
-      <path class="b-block" d="M790 95H880"/><path class="b-x" d="M806 83l24 24M830 83l-24 24"/><text x="890" y="100">Nothing leaves</text>
-    </svg></div>
-    <div class="table-wrap"><table class="ltable"><thead><tr><th>Option</th><th>Where it runs</th><th>Best for</th></tr></thead><tbody>
-      <tr><td>Cadmium Cloud</td><td>Single-tenant, in your chosen region</td><td>Fast starts and pilots</td></tr>
-      <tr><td>Your cloud</td><td>Your AWS, Azure or GCP account</td><td>Keeping data in your own tenancy</td></tr>
-      <tr><td>On-premises</td><td>Your data centre, including air-gapped</td><td>Restricted and government projects</td></tr>
-    </tbody></table></div>
-  </div></section>
-  <section class="band band--alt"><div class="wrap">
-    <p class="eyebrow">Access and control</p>
-    <h2>Who saw what, and when.</h2>
-    <div class="tenets">
-      <div class="tenet"><h3>Single sign-on</h3><p>SAML and OIDC with your identity provider, with SCIM provisioning and enforced multi-factor authentication.</p></div>
-      <div class="tenet"><h3>Project-level roles</h3><p>Separate access for each project, discipline and partner, with least privilege by default.</p></div>
-      <div class="tenet"><h3>Full audit trail</h3><p>Every view, download, run and change is logged and can be exported to your SIEM.</p></div>
-    </div>
-  </div></section>
-  <section class="band"><div class="wrap">
-    <p class="eyebrow">Questions security teams ask</p>
-    <h2>Common questions.</h2>
-    <div class="faqs">{faq}</div>
-  </div></section>''')
-
-# Company
-page('company', 'Company — Cadmium', 'Cadmium builds AI for engineering, so engineers spend their time on engineering.', 'company',
- '''<section class="sub-hero has-photo" style="background-image:url('{R}assets/photos/flange-weld.jpg')"><div class="wrap">
-    <p class="eyebrow">Company</p>
-    <h1>Engineers should spend their time on engineering.</h1>
-    <p class="lead lead--wide">A plant is designed, bought and built from documents that are still redrawn and retyped by hand. We started Cadmium to take that work away, beginning with the piping isometric.</p>
-  </div></section>
-  <section class="band band--alt"><div class="wrap">
-    <p class="eyebrow">How we build</p>
-    <h2>Engineers have to be able to trust it.</h2>
-    <div class="tenets">
-      <div class="tenet"><h3>Output you can edit</h3><p>Deliverables are native CAD entities and structured data that fit how your team works, never flattened images you have to redraw.</p></div>
-      <div class="tenet"><h3>Answers you can check</h3><p>Everything links back to its source, so an engineer can see where each tag, dimension and quantity came from.</p></div>
-      <div class="tenet"><h3>The engineer signs off</h3><p>Cadmium does the production work. Responsibility for what is issued stays with a qualified engineer, and our tools are built around that review.</p></div>
-    </div>
-  </div></section>''')
-
-# Equipment 3D modelling
-eq_rows = ''.join(f'<tr><td>{a}</td><td>{b}</td><td>{c}</td></tr>' for a, b, c in [
+# ── equipment 3D modelling ──────────────────────────────────────────────
+eq_rows = [
  ('Vessels and drums', 'Modelled by hand from vendor PDFs', 'Built from the vendor GA'),
  ('Exchangers, pumps and packages', 'Placeholder blocks until late in the job', 'Accurate envelopes from the first vendor issue'),
  ('Nozzles', 'Typed in from the schedule, then checked', 'Size, rating and orientation read from the drawing'),
  ('Vendor revisions', 'Compared and remodelled by hand', 'Differences found, model updated'),
- ('Delivery', 'Rebuilt for each design tool', 'Plant 3D, E3D, S3D, SolidWorks, STEP or IGES')])
+ ('Delivery', 'Rebuilt for each design tool', 'Plant 3D, E3D, S3D, SolidWorks, STEP or IGES')]
 page('equipment', 'Equipment 3D modelling — Cadmium', 'Cadmium turns vendor GAs and datasheets into accurate 3D equipment models with nozzles, for AutoCAD Plant 3D, AVEVA E3D, Hexagon S3D, SolidWorks, STEP and IGES.', 'equip',
- '''<section class="sub-hero has-photo" style="background-image:url('{R}assets/photos/plant-stacks.jpg')"><div class="wrap">
+ f'''<section class="sub-hero has-photo" style="background-image:url('{R}assets/photos/plant-stacks.jpg')"><div class="wrap">
     <div class="sub-grid">
       <div>
         <p class="eyebrow">Equipment 3D modelling</p>
@@ -557,56 +720,139 @@ page('equipment', 'Equipment 3D modelling — Cadmium', 'Cadmium turns vendor GA
       <div data-mock="equip" data-root="{R}"></div>
     </div>
   </div></section>
-  <section class="proof proof--light"><div class="wrap proof-row proof-row--3"><div class="pf"><b>Vendor GA in</b><span>drawings and datasheets, native or scanned</span></div><div class="pf"><b>Connectable nozzles</b><span>with size, rating and orientation, ready for piping</span></div><div class="pf"><b>Your design tool</b><span>Plant 3D, E3D, S3D, SolidWorks, or neutral STEP and IGES</span></div></div></section>
+  {proof_light([('Vendor GA in', 'drawings and datasheets, native or scanned'), ('Connectable nozzles', 'with size, rating and orientation, ready for piping'), ('Your design tool', 'Plant 3D, E3D, S3D, SolidWorks, or neutral STEP and IGES')])}
   <section class="band"><div class="wrap">
     <p class="eyebrow">Deliverables</p>
     <h2>What changes on the job.</h2>
-    <div class="table-wrap"><table class="ltable"><thead><tr><th>Task</th><th>Today</th><th>With Cadmium</th></tr></thead><tbody>'''+eq_rows+'''</tbody></table></div>
-  </div></section>''')
+    {rows_table(eq_rows)}
+    <p class="also">Next to it in Studio: <a href="{R}isometrics/">Piping isometrics &rarr;</a> &ensp; <a href="{R}3d-from-2d/">3D from 2D &rarr;</a></p>
+  </div></section>''', closing=dict(h2='Send us a vendor GA.'))
 
-# GAD annotation
-gad_rows = [('Label placement', 'Dragged clear one at a time', 'Solved across the whole sheet, clear of piping and dimensions'), ('Duplicate notes', 'Found and deleted by eye', 'Removed automatically'), ('Matchline dimensions', 'Rebuilt by the drafter', 'Chained in your drafter&rsquo;s style'), ('Margin entries', 'Typed up the sheet edge', 'Moved and aligned for you'), ('Issue set', 'Exported and checked by hand', 'Native DGN and a 1:1 PDF')]
-grows = ''.join(f'<tr><td>{a}</td><td>{b}</td><td>{c}</td></tr>' for a, b, c in gad_rows)
-page('gad', 'GAD annotation — Cadmium', 'Cadmium annotates the general arrangement drawings you extract from your design tool: labels placed clear of piping, chained dimensions and margin entries, in native DGN with a 1:1 PDF.', 'gad',
- f'''<section class="sub-hero has-photo" style="background-image:url('{{{{R}}}}assets/photos/insulation-crew.jpg')"><div class="wrap">
-    <div class="sub-grid">
-      <div>
-        <p class="eyebrow">GAD annotation</p>
-        <h1>Your GAs, annotated and ready to issue.</h1>
-        <p class="lead">A GA extracted from your design tool arrives unreadable, with hundreds of notes piled on top of each other and on the piping. Cadmium annotates it in about ten seconds, in your native DGN.</p>
-        <div class="hq-actions"><a class="btn btn--on-dark" href="#contact">Start a pilot</a></div>
-      </div>
-      <div data-mock="gad" data-root="{{{{R}}}}"></div>
+# ── teams ───────────────────────────────────────────────────────────────
+ROLES = [
+ ('Piping and design leads', 'Your designers stop cleaning up drawings.', ['Finished isometrics on your drafting standard', 'GA drawings back in DGN or DWG, labels cleared', 'Review time spent on engineering, not layout'], 'phases/detailed/'),
+ ('Process and instrument engineers', 'Registers you check instead of type.', ['Line, valve, instrument and equipment lists from the P&amp;IDs', 'Every tag linked back to its sheet', 'Read again in minutes when a revision lands'], 'pid/'),
+ ('Brownfield and site teams', 'An existing plant you can search.', ['Pipes, fittings and valves named in the lidar scan', 'Distances measured in the scan, not on site', 'Drawings and registers on a tablet or phone'], 'lidar/'),
+ ('Digital and IT', 'Something you can actually approve.', ['Cadmium Cloud, your own cloud account, or your data centre', 'No third-party AI service sees your drawings', 'Projects private until their owner shares them'], 'security/'),
+]
+ROLE_PHOTO = ['welder-mask', 'plant-stacks', 'refinery-dusk', 'pipeline-joints']
+cards = ''
+for (t, h, pts, href), ph in zip(ROLES, ROLE_PHOTO):
+    lis = ''.join(f'<li>{x}</li>' for x in pts)
+    cards += f'<article class="role"><img src="{R}assets/photos/{ph}.jpg" alt="" loading="lazy" /><p class="eyebrow">{t}</p><h3>{h}</h3><ul>{lis}</ul><a href="{R}{href}">Read more &rarr;</a></article>'
+page('teams', 'Teams — Cadmium', 'What Cadmium changes for piping leads, process engineers, brownfield and site teams, and digital teams at EPC contractors.', 'teams',
+ f'''<section class="sub-hero has-photo" style="background-image:url('{R}assets/photos/pipefitters.jpg')"><div class="wrap">
+    <p class="eyebrow">Teams</p>
+    <h1>The same modules, a different day for each team.</h1>
+    <p class="lead lead--wide">Designers, engineers, site teams and IT each need something different from Cadmium.</p>
+  </div></section>
+  <section class="band band--alt"><div class="wrap"><div class="roles">{cards}</div></div></section>''')
+
+# ── security ────────────────────────────────────────────────────────────
+FAQ = [
+ ('Are our drawings sent to ChatGPT, Claude, Gemini or another AI service?', 'No. Cadmium does not use any third-party AI provider. Your drawings are processed by Cadmium&rsquo;s own software, in Cadmium Cloud or in your own environment.'),
+ ('Is our data used to train models?', 'No. Your files are used only to produce your results.'),
+ ('Where is our data stored?', 'In Cadmium Cloud, drawings and results are stored and processed in India. With your own cloud or data centre, they stay inside your tenancy or your network.'),
+ ('Can it run without internet access?', 'Yes. The data-centre edition runs with no internet connection. New versions arrive as an installer that your IT team applies.'),
+ ('Who can see a project?', 'Only the engineer who created it, until the owner shares it with named colleagues or with the organisation, to view or to edit.'),
+ ('What if someone deletes a file by mistake?', 'In Cadmium Cloud every stored file keeps its earlier versions, and a deleted file can be recovered for 30 days.'),
+ ('Will you complete our security questionnaire?', 'Yes. We respond to vendor security reviews and can walk your team through our controls under NDA.'),
+]
+faq = ''.join(f'<details class="faq"><summary>{q}</summary><p>{a}</p></details>' for q, a in FAQ)
+page('security', 'Security — Cadmium', 'Cadmium Cloud hosted in India, your own cloud account, or your data centre. Encrypted in transit and at rest, no third-party AI, and never used for training.', 'security',
+ f'''<section class="sub-hero has-flow" data-flow><div class="wrap">
+    <p class="eyebrow">Security</p>
+    <h1>Your client&rsquo;s drawings stay under your control.</h1>
+    <p class="lead lead--wide">EPC projects run under strict confidentiality terms. Cadmium runs where your contract says it must: in Cadmium Cloud, in your own cloud account, or on a server inside your network.</p>
+  </div></section>
+  <section class="band band--dark"><div class="wrap">
+    <div class="trust-grid">
+      <div><b>No third-party AI</b><span>never sent to an outside AI service</span></div>
+      <div><b>Never used for training</b><span>only used to produce your results</span></div>
+      <div><b>Not shared</b><span>no other customer sees your drawings</span></div>
+      <div><b>TLS and AES-256</b><span>encrypted in transit and at rest</span></div>
     </div>
   </div></section>
-  <section class="proof proof--light"><div class="wrap proof-row proof-row--3"><div class="pf"><b>~10 s</b><span>per sheet, including preview</span></div><div class="pf"><b>DGN in, DGN out</b><span>your file stays your file, with nothing but annotation changed</span></div><div class="pf"><b>1:1 PDF</b><span>with your line weights and line styles</span></div></div></section>
   <section class="band"><div class="wrap">
-    <p class="eyebrow">Deliverables</p>
-    <h2>What changes on the job.</h2>
-    <div class="table-wrap"><table class="ltable"><thead><tr><th>Task</th><th>Today</th><th>With Cadmium</th></tr></thead><tbody>{grows}</tbody></table></div>
-  </div></section>'''.replace('{{R}}', '{R}'))
+    <p class="eyebrow">Deployment</p>
+    <h2>Cadmium Cloud, or your own infrastructure.</h2>
+    <div class="boundary" data-inview aria-hidden="true"><svg viewBox="0 0 1000 170">
+      <rect class="b-zone" x="210" y="14" width="580" height="142" rx="10"/><text x="228" y="38">Your environment</text>
+      <g class="b-box"><rect x="256" y="66" width="130" height="58" rx="6"/><text x="321" y="100" text-anchor="middle">Drawings</text></g>
+      <g class="b-box b-core"><rect x="436" y="66" width="130" height="58" rx="6"/><text x="501" y="100" text-anchor="middle">Cadmium</text></g>
+      <g class="b-box"><rect x="616" y="66" width="130" height="58" rx="6"/><text x="681" y="100" text-anchor="middle">Deliverables</text></g>
+      <path class="b-flow" d="M386 95H436M566 95H616"/>
+      <path class="b-block" d="M790 95H880"/><path class="b-x" d="M806 83l24 24M830 83l-24 24"/><text x="890" y="100">Nothing leaves</text>
+    </svg></div>
+    <div class="tenets">
+      <div class="tenet"><p class="mod-k">SaaS</p><h3>Cadmium Cloud</h3><p>We host it, in India. Your team signs in at app.cadmium-ai.com. Nothing for your IT team to install or keep up to date. Every stored file keeps its earlier versions, and a deleted file can be recovered for 30 days.</p></div>
+      <div class="tenet"><p class="mod-k">BYOC</p><h3>Your cloud</h3><p>The same software, running in your own AWS, Azure or Google Cloud account. Drawings and results stay inside your tenancy, under your own network and access rules. New versions arrive as releases that your team applies.</p></div>
+      <div class="tenet"><p class="mod-k">On-premises</p><h3>Your data centre</h3><p>The same software, installed on a server inside your network. It runs with no internet connection, staff sign in with their company accounts, and drawings never leave your network.</p></div>
+    </div>
+  </div></section>
+  <section class="band band--alt"><div class="wrap">
+    <p class="eyebrow">Access</p>
+    <h2>Private until the owner shares it.</h2>
+    <div class="levels">
+      <div class="level"><div class="avs"><i>RM</i></div><h3>Only you</h3><p>Every new project starts private to the engineer who created it.</p></div>
+      <div class="level"><div class="avs"><i>RM</i><i>AR</i><i>VS</i></div><h3>Chosen colleagues</h3><p>The owner adds people by name, and chooses who can view and who can edit.</p></div>
+      <div class="level"><div class="avs"><i>RM</i><i>AR</i><i>VS</i><i>SI</i><i>+40</i></div><h3>Your whole organisation</h3><p>The owner lets everyone in the organisation view, or everyone edit.</p></div>
+    </div>
+  </div></section>
+  <section class="band"><div class="wrap">
+    <p class="eyebrow">Questions security teams ask</p>
+    <h2>Common questions.</h2>
+    <div class="faqs">{faq}</div>
+  </div></section>''')
 
-# Credits
+# ── company ─────────────────────────────────────────────────────────────
+TEAM = [
+ ('fariz', 'Fariz Rahman', 'Chief Executive Officer', ['10 years of machine learning engineering', 'Oil and gas, electronics, medical imaging and point clouds', 'Machine learning at Quilter, Activeloop, Weights &amp; Biases and Skymind', 'Open-source contributor to Keras and Deeplearning4j']),
+ ('fayaz', 'Fayaz Rahman', 'Chief Technology Officer', ['Machine learning engineering for electronics design automation', 'Automated PCB layout at Quilter', 'Led the open-source team for Deep Lake at Activeloop', 'MS, Computer Science (AI and Data Science)']),
+ ('jaseem', 'Muhammed Jaseem', 'Head of Engineering', ['Process and piping engineering', 'Sugar refinery work in Jakarta; brownfield changes from lidar scan data', 'P&amp;IDs and plot plans for biogas plants in India', 'BTech, Chemical Engineering']),
+]
+people = ''.join(f'<article class="person"><img src="{R}assets/team/{k}.jpg" alt="{n}" loading="lazy" /><h3>{n}</h3><span class="mod-k">{r}</span><ul>{"".join(f"<li>{x}</li>" for x in pts)}</ul></article>' for k, n, r, pts in TEAM)
+page('company', 'Company — Cadmium', 'Cadmium builds AI for engineering, so engineers spend their time on engineering.', 'company',
+ f'''<section class="sub-hero has-photo" style="background-image:url('{R}assets/photos/flange-weld.jpg')"><div class="wrap">
+    <p class="eyebrow">Company</p>
+    <h1>Engineers should spend their time on engineering.</h1>
+    <p class="lead lead--wide">A plant is designed, bought and built from documents that are still redrawn and retyped by hand. We started Cadmium to take that work away, one task at a time: the P&amp;ID registers, the GA drawing, the isometric and the lidar scan.</p>
+  </div></section>
+  <section class="band band--alt"><div class="wrap">
+    <p class="eyebrow">How we build</p>
+    <h2>Engineers have to be able to trust it.</h2>
+    <div class="tenets">
+      <div class="tenet"><h3>Output you can edit</h3><p>Results are native CAD entities and structured data that fit how your team works, never flattened images you have to redraw.</p></div>
+      <div class="tenet"><h3>Answers you can check</h3><p>Everything links back to its source, so an engineer can see where each tag, label and part came from.</p></div>
+      <div class="tenet"><h3>The engineer signs off</h3><p>Cadmium prepares the registers, sheets and labelled scans. Each is signed off by a qualified engineer, and our tools are built around that review.</p></div>
+    </div>
+  </div></section>
+  <section class="band"><div class="wrap">
+    <p class="eyebrow">Who we are</p>
+    <h2>Machine learning, and plant engineering.</h2>
+    <div class="team">{people}</div>
+  </div></section>''')
+
+# ── credits ─────────────────────────────────────────────────────────────
 CREDITS = json.load(open('tools/photo_credits.json'))
-rows = ''.join(f'<tr><td><img src="{{R}}assets/photos/{c["file"]}" alt="" loading="lazy" /></td><td><a href="{c["page"]}" rel="noopener">{c["title"]}</a></td><td>{c["author"]}</td><td>{c["license"]}{", cropped" if c["cropped"] else ""}, resized</td></tr>' for c in CREDITS)
+rows = ''.join(f'<tr><td><img src="{R}assets/photos/{c["file"]}" alt="" loading="lazy" /></td><td><a href="{c["page"]}" rel="noopener">{c["title"]}</a></td><td>{c["author"]}</td><td>{c["license"]}{", cropped" if c["cropped"] else ""}, resized</td></tr>' for c in CREDITS)
 page('credits', 'Photo credits — Cadmium', 'Sources and licences for the photographs on this site.', 'credits',
  f'''<section class="band"><div class="wrap">
     <p class="eyebrow">Photo credits</p>
     <h2>Photographs on this site.</h2>
     <p class="lead lead--wide">From Wikimedia Commons. The people and places shown are not customers of Cadmium and do not endorse it.</p>
-    <div class="table-wrap"><table class="ltable credits"><thead><tr><th></th><th>Title and source</th><th>Author</th><th>Licence</th></tr></thead><tbody>{{rows}}</tbody></table></div>
-  </div></section>'''.replace('{rows}', rows))
+    <div class="table-wrap"><table class="ltable credits"><thead><tr><th></th><th>Title and source</th><th>Author</th><th>Licence</th></tr></thead><tbody>{rows}</tbody></table></div>
+  </div></section>''')
 
-# Shared chrome on the three product pages.
+# ── shared chrome on the three hand-written module pages ────────────────
 for path, cur in (('isometrics', 'iso'), ('3d-from-2d', 'carve'), ('pid', 'pid')):
     f = os.path.join(path, 'index.html')
     s = open(f).read()
     s = re.sub(r'<header class="nav" id="nav">.*?</header>', lambda m: nav('../', cur), s, flags=re.S)
     s = re.sub(r'<footer class="footer.*?</footer>', lambda m: footer('../'), s, flags=re.S)
-    # Every page closes with the same pilot section.
     closing = {'isometrics': dict(h2='See it on your own line.'),
                '3d-from-2d': dict(h2='Have drawings with no model?', lead='Bring real drawings under NDA. We run them with your team, so your engineers can judge the model against what they know of the plant.'),
-               'pid': dict(h2='Sitting on a stack of P&amp;IDs?', lead='Bring real sheets under NDA. We read them with your team, so your engineers can judge the lists against their own.')}[path]
+               'pid': dict(h2='Sitting on a stack of P&amp;IDs?', lead='Upload sheets from a past project. Your engineers check the registers against the ones they typed up.')}[path]
     s = re.sub(r'<section class="band band--cta" id="contact">.*?</section>', lambda m: pilot(**closing), s, flags=re.S)
     if path == 'isometrics' and 'class="subnav"' not in s:
         s = s.replace('<main id="main">', '''<nav class="subnav" aria-label="On this page"><div class="wrap"><b>Isometrics</b><a href="#compare">Comparison</a><a href="#product">How it works</a><a href="#viewer">3D model</a><a href="#savings">Savings</a></div></nav>
@@ -617,7 +863,12 @@ for path, cur in (('isometrics', 'iso'), ('3d-from-2d', 'carve'), ('pid', 'pid')
     s = re.sub(r'<meta name="theme-color" content="[^"]*"', '<meta name="theme-color" content="#E9F1FB"', s)
     if 'demos/motion.js' not in s:
         s = s.replace('<script src="../script.js"></script>', '<script src="../script.js"></script>\n<script src="../demos/motion.js"></script>')
-    open(f, 'w').write(s)
+    if 'id="lightbox"' not in s:
+        s = s.replace('</footer>', '</footer>\n' + LIGHTBOX, 1)
+    if 'demos/media.js' not in s:
+        s = re.sub(r'(<script src="\.\./demos/motion\.js[^"]*"></script>)', r'\1\n<script src="../demos/media.js"></script>', s, count=1)
+    open(f, 'w').write(s.replace('{R}', '../'))
+
 # The phase pages used to live under /solutions/.
 for k in (k for k in PHASES if k != 'greenfield'):
     os.makedirs(f'solutions/{k}', exist_ok=True)

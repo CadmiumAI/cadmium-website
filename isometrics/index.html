@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Isometrics — Cadmium</title>
-<meta name="description" content="Cadmium takes your 3D piping model to a finished, annotated isometric on your template, in seconds. Native DXF, fully editable in AutoCAD." />
+<title>Piping isometrics — Cadmium</title>
+<meta name="description" content="Cadmium takes your 3D piping model to a finished, annotated isometric on your title block, with the bill of materials. Native DWG and DXF, editable in AutoCAD." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@300;400;500;600;700;800&family=Fira+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="../styles.css?v=13232731" />
-<link rel="stylesheet" href="../site.css?v=cf772eed" />
+<link rel="stylesheet" href="../site.css?v=289279c5" />
 <link rel="icon" href="../cadmium-brand/favicon/favicon.svg" type="image/svg+xml" />
 <link rel="icon" href="../cadmium-brand/favicon/favicon.ico" sizes="any" />
 <link rel="icon" href="../cadmium-brand/favicon/favicon-32.png" type="image/png" sizes="32x32" />
@@ -19,7 +19,7 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://cadmium-ai.com/isometrics/" />
 <meta property="og:title" content="Cadmium Isometrics — automated piping isometrics" />
-<meta property="og:description" content="Cadmium takes your 3D piping model to a finished, annotated isometric on your template, in seconds." />
+<meta property="og:description" content="Cadmium takes the 3D piping model to a finished, annotated isometric on your title block, with the bill of materials. Upload the Plant 3D model or a PCF; download DWG, DXF and PDF." />
 <meta property="og:image" content="https://cadmium-ai.com/cadmium-brand/icon/cadmium-icon-1024.png" />
 <meta name="twitter:card" content="summary" />
 </head>
@@ -37,10 +37,10 @@
       <b>Cadmium</b>
     </a>
     <nav class="nav-links" id="navLinks" aria-label="Main">
-      <a class="nav-app-m" href="https://app.cadmium-ai.com"><svg class="nav-app-ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><path d="M1.5 5.5h13M6 5.5v8"/></svg>Cadmium Studio</a>
-      <div class="nav-drop"><button class="nav-drop-btn is-current" type="button" aria-expanded="false">Solutions</button><div class="nav-panel"><a href="../isometrics/" class="is-current" aria-current="page"><b>Isometrics</b><span>Model to finished sheet</span></a><a href="../gad/"><b>GAD annotation</b><span>Your GAs, annotated and ready to issue</span></a><a href="../pid/"><b>P&amp;ID intelligence</b><span>Drawings into connected data</span></a><a href="../equipment/"><b>Equipment 3D modelling</b><span>Vendor GAs to plant-ready models</span></a><a href="../3d-from-2d/"><b>3D from 2D</b><span>Models from drawings</span></a></div></div>
-      <div class="nav-drop"><button class="nav-drop-btn" type="button" aria-expanded="false">Project phases</button><div class="nav-panel"><a href="../phases/feed/" class="has-ic"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="7.5" width="6" height="9" rx="2"/><path d="M8.5 12H11"/><circle cx="13.5" cy="12" r="2.5"/><path d="M16 12h2.5"/><path d="M18.5 5v14h3V5z"/></svg><b>Front-end engineering</b><span>Turn licensor packages into live data</span></a><a href="../phases/detailed/" class="has-ic"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20.5V4l16.5 16.5z"/><path d="M8 16.5v-4l4 4z"/><path d="M4 8h2M4 12h1.5M4 16h2"/></svg><b>Detailed engineering</b><span>Issue isometrics and MTOs in minutes</span></a><a href="../phases/procurement/" class="has-ic"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6.5h12v10.5H2zM14 10h4l4 4v3h-8z"/><circle cx="7" cy="18" r="2" fill="var(--ic-bg,#fff)"/><circle cx="18" cy="18" r="2" fill="var(--ic-bg,#fff)"/></svg><b>Procurement</b><span>MTOs and spools your shop can trust</span></a><a href="../phases/construction/" class="has-ic"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 18h19"/><path d="M4.5 18v-3a7.5 7.5 0 0 1 15 0v3"/><path d="M10 7.8V13M14 7.8V13"/></svg><b>Fabrication &amp; construction</b><span>The current drawing and model, at the workface</span></a><em class="nav-sub">Project type</em><a href="../phases/greenfield/" class="has-ic"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21h12M12 21v-9"/><path d="M12 15c0-4-3-6.5-8-6.5 0 4 3 6.5 8 6.5z"/><path d="M12 12c0-4 3-7 8-7 0 4.5-3 7-8 7z"/></svg><b>Greenfield projects</b><span>Start a new build with connected data</span></a><a href="../phases/brownfield/" class="has-ic"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V11.5l6 3.5v-3.5l6 3.5V4h5.5v17z"/><path d="M7 18h2M12 18h2"/></svg><b>Brownfield and revamps</b><span>Bring legacy plants back into data</span></a></div></div>
-      <a href="../teams/">Teams</a>
+      <a class="nav-app-m" href="https://app.cadmium-ai.com"><svg class="nav-app-ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><path d="M1.5 5.5h13M6 5.5v8"/></svg>Sign in to Cadmium Studio</a>
+      <div class="nav-drop"><button class="nav-drop-btn is-current" type="button" aria-expanded="false">Modules</button><div class="nav-panel"><a href="../pid/"><b>P&amp;ID tag extraction</b><span>P&amp;IDs into tag registers</span></a><a href="../gad/"><b>GA drawing cleanup</b><span>GA labels cleared, same file back</span></a><a href="../isometrics/" class="is-current" aria-current="page"><b>Piping isometrics</b><span>The 3D model to a finished sheet</span></a><a href="../lidar/"><b>Lidar tagging</b><span>Every pipe, fitting and valve in a scan</span></a><a href="../equipment/"><b>Equipment 3D modelling</b><span>Vendor GAs to plant-ready models</span></a><a href="../3d-from-2d/"><b>3D from 2D</b><span>Models from plan and elevation</span></a><a href="../#yours"><b>Yours?</b><span>The next module is the task you choose</span></a></div></div>
+      <a href="../studio/">Studio</a>
+      <div class="nav-drop"><button class="nav-drop-btn" type="button" aria-expanded="false">Project phases</button><div class="nav-panel"><a href="../phases/feed/" class="has-ic"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="7.5" width="6" height="9" rx="2"/><path d="M8.5 12H11"/><circle cx="13.5" cy="12" r="2.5"/><path d="M16 12h2.5"/><path d="M18.5 5v14h3V5z"/></svg><b>Front-end engineering</b><span>Registers from the first P&amp;ID issue</span></a><a href="../phases/detailed/" class="has-ic"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20.5V4l16.5 16.5z"/><path d="M8 16.5v-4l4 4z"/><path d="M4 8h2M4 12h1.5M4 16h2"/></svg><b>Detailed engineering</b><span>Isometrics and GA drawings, ready to issue</span></a><a href="../phases/procurement/" class="has-ic"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6.5h12v10.5H2zM14 10h4l4 4v3h-8z"/><circle cx="7" cy="18" r="2" fill="var(--ic-bg,#fff)"/><circle cx="18" cy="18" r="2" fill="var(--ic-bg,#fff)"/></svg><b>Procurement</b><span>Valve lists and quantities from the drawings</span></a><a href="../phases/construction/" class="has-ic"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 18h19"/><path d="M4.5 18v-3a7.5 7.5 0 0 1 15 0v3"/><path d="M10 7.8V13M14 7.8V13"/></svg><b>Fabrication &amp; construction</b><span>The current drawing, on any device</span></a><em class="nav-sub">Project type</em><a href="../phases/greenfield/" class="has-ic"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21h12M12 21v-9"/><path d="M12 15c0-4-3-6.5-8-6.5 0 4 3 6.5 8 6.5z"/><path d="M12 12c0-4 3-7 8-7 0 4.5-3 7-8 7z"/></svg><b>Greenfield projects</b><span>Start a new build from the first issue</span></a><a href="../phases/brownfield/" class="has-ic"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V11.5l6 3.5v-3.5l6 3.5V4h5.5v17z"/><path d="M7 18h2M12 18h2"/></svg><b>Brownfield and revamps</b><span>Existing plants, from scans and old drawings</span></a></div></div>
       <a href="../security/">Security</a>
       <a href="../company/">Company</a>
     </nav>
@@ -48,7 +48,7 @@
       <button class="icon-btn nav-burger" id="navToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
-      <a class="btn btn--ghost btn--sm nav-app" href="https://app.cadmium-ai.com" title="Cadmium Studio: sign in"><svg class="nav-app-ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><path d="M1.5 5.5h13M6 5.5v8"/></svg><span class="nav-app-t"><span class="nav-app-co">Cadmium </span>Studio</span></a>
+      <a class="btn btn--ghost btn--sm nav-app" href="https://app.cadmium-ai.com" title="Cadmium Studio: sign in"><svg class="nav-app-ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><path d="M1.5 5.5h13M6 5.5v8"/></svg><span class="nav-app-t">Sign in</span></a>
       <a class="btn btn--primary btn--sm" href="#contact">Start a pilot</a>
     </div>
   </div>
@@ -63,10 +63,10 @@
 <section class="sub-hero has-photo sub-hero--fill hero" id="top" style="background-image:url('../assets/photos/valve-work.jpg')">
   <div class="wrap hero-grid">
     <div class="hero-copy">
-      <p class="eyebrow">Automated piping isometrics</p>
+      <p class="eyebrow">Piping isometrics</p>
       <h1>Stop redrawing<br />your isometrics.</h1>
       <p class="lead">
-        Cadmium takes your 3D piping model to a finished, annotated isometric on your template, in seconds.
+        Cadmium takes the 3D piping model to a finished, annotated isometric on your title block, with the bill of materials. Upload the Plant 3D model or a PCF; download DWG, DXF and PDF.
       </p>
       <div class="hero-actions">
         <a class="btn btn--primary" href="#contact">Start a pilot</a>
@@ -75,8 +75,8 @@
       <div class="rulewide"></div>
       <div class="stat-row">
         <div class="stat"><b>95%</b><span>Less manual rework</span></div>
-        <div class="stat"><b>Seconds</b><span>Not hours per sheet</span></div>
-        <div class="stat"><b>Native DXF</b><span>Editable in AutoCAD</span></div>
+        <div class="stat"><b>10 min</b><span>A sheet, with review</span></div>
+        <div class="stat"><b>Native DWG</b><span>Editable in AutoCAD</span></div>
       </div>
     </div>
 
@@ -172,23 +172,23 @@
   <div class="wrap">
     <p class="eyebrow">How it works</p>
     <h2>Open, generate, issue.</h2>
-    <p class="lead lead--wide">Nothing changes about how you model.</p>
+    <p class="lead lead--wide">Nothing changes about how you model. Upload the model in Cadmium Studio and download the sheets.</p>
 
     <div class="flow">
       <div class="flow-step">
-        <span class="n">Open</span>
+        <span class="n">Upload</span>
         <h3>Your 3D model</h3>
-        <p>The Plant 3D piping model exactly as you already have it, opened alongside its lines and sheets.</p>
+        <p>The Plant 3D piping model exactly as you already have it, or a PCF, IDF, DWG, IGES or STEP export.</p>
       </div>
       <div class="flow-step">
-        <span class="n">Generate</span>
-        <h3>One command</h3>
+        <span class="n">Run</span>
+        <h3>One click</h3>
         <p>Cadmium produces the annotated isometric, with every dimension, elevation and balloon in place.</p>
       </div>
       <div class="flow-step">
         <span class="n">Check</span>
         <h3>Engineer review</h3>
-        <p>Changes since the last revision are clouded, and the sheet is checked against the model and the bill of materials.</p>
+        <p>An engineer checks the sheet in the browser, and can move, retype or delete any label, dimension or balloon before download.</p>
       </div>
       <div class="flow-step">
         <span class="n">Issue</span>
@@ -197,13 +197,20 @@
       </div>
     </div>
 
-    <!-- ── a recording of the job ── -->
+    <!-- ── the job, start to finish ── -->
     <div class="rec-split">
       <div>
-        <h3 class="demo-title">The whole job, start to finish</h3>
-        <p>Open the line, generate the sheet, and export native CAD. The dimensions, elevations, balloons and bill of materials are placed for you.</p>
+        <h3 class="demo-title">From the model to the sheet</h3>
+        <p>The model becomes its centreline, then a finished isometric: dimensions, elevations, tags and balloons placed for you, and the bill of materials on the sheet.</p>
       </div>
-      <div data-mock="iso" data-root="../"></div>
+      <figure class="viewport viewport--clip"><figcaption class="vp-label"><b>Piping isometrics</b><span>Model in &middot; DWG out</span></figcaption><video data-auto preload="none" muted loop playsinline poster="../assets/product/iso-poster.jpg" aria-label="A 3D piping model turns into its centreline, then into a finished isometric with dimensions, tags and callouts."><source src="../assets/product/iso.mp4" type="video/mp4" /></video></figure>
+    </div>
+    <div class="rec-split" style="margin-top:28px">
+      <div>
+        <h3 class="demo-title">Checked in Cadmium Studio</h3>
+        <p>The sheet opens in the browser beside its model, on your title block. Adjust anything before you download it.</p>
+      </div>
+      <figure class="viewport viewport--light zoomable" tabindex="0"><figcaption class="vp-label"><b>DM water section</b><span>Isometric on the title block</span></figcaption><img class="vp-media" src="../assets/product/studio-iso.jpg" alt="An isometric open in Cadmium Studio on its title block, with the bill of materials table." loading="lazy" /></figure>
     </div>
   </div>
 </section>
@@ -305,11 +312,12 @@
       <div class="stack">
         <p class="eyebrow">Pilot</p>
         <h2>See it on your own line.</h2>
-        <p class="lead">Bring real project data under NDA. We run it with your team, on your templates, so your engineers can judge the output against their own work.</p>
+        <p class="lead">Cadmium Studio is live. We create accounts for your engineers, and they run it on drawings from one of your own past projects.</p>
         <ol class="pilot-steps">
-          <li><b>Scope</b><span>Pick a representative sample with your lead engineer.</span></li>
-          <li><b>Run</b><span>We run it on your template and standards.</span></li>
-          <li><b>Compare</b><span>Your team checks the output against the manual result.</span></li>
+          <li><b>Get your accounts</b><span>Tell us who should have access. Each engineer gets an invitation by email.</span></li>
+          <li><b>Sign in and upload</b><span>Upload P&amp;ID sheets, GA drawings, piping models or scans from a past project, and run the modules.</span></li>
+          <li><b>Check the results</b><span>Your engineers compare each result with its source and with the work they issued.</span></li>
+          <li><b>Review together</b><span>We go through the results with your team and agree what comes next.</span></li>
         </ol>
       </div>
       <form class="cta-form" id="contactForm" novalidate data-subject="Pilot request" data-default="" data-attach="">
@@ -317,8 +325,8 @@
         <div class="field"><label for="fCompany">Company</label><input id="fCompany" name="company" type="text" placeholder="Acme Engineering" /></div>
         <div class="field"><label for="fEmail">Work email</label><input id="fEmail" name="email" type="email" required placeholder="you@company.com" /></div>
         <div class="field"><label for="fTrack">Where would you start?</label>
-          <select id="fTrack" name="track"><option>Isometrics from a 3D model</option><option>P&amp;IDs into line and valve lists</option><option>Equipment models from vendor GAs</option><option>3D from legacy drawings</option><option>Not sure yet</option></select></div>
-        <div class="field"><label for="fNotes">About the project</label><textarea id="fNotes" name="notes" rows="3" placeholder="Refinery revamp, around 2,400 isometrics, modelled in Plant 3D."></textarea></div>
+          <select id="fTrack" name="track"><option>P&amp;IDs into line and valve lists</option><option>GA drawing cleanup</option><option>Isometrics from a 3D model</option><option>Lidar scans of an existing plant</option><option>Equipment models from vendor GAs</option><option>3D from legacy drawings</option><option>A task of our own</option><option>Not sure yet</option></select></div>
+        <div class="field"><label for="fNotes">About the project</label><textarea id="fNotes" name="notes" rows="3" placeholder="Refinery revamp: 40 P&amp;ID sheets, a lidar scan of the pipe rack, modelled in Plant 3D."></textarea></div>
         <button class="btn btn--primary" type="submit">Request a pilot</button>
         <p class="form-note" id="formNote">Opens your mail client addressed to <a href="mailto:hello@cadmium-ai.com" id="formMailLink">hello@cadmium-ai.com</a>.</p>
       </form>
@@ -340,9 +348,9 @@
         </a>
         <p>AI for engineering.</p>
       </div>
-      <div><h4>Solutions</h4><a href="../isometrics/">Isometrics</a><a href="../gad/">GAD annotation</a><a href="../pid/">P&amp;ID intelligence</a><a href="../equipment/">Equipment 3D modelling</a><a href="../3d-from-2d/">3D from 2D</a></div>
+      <div><h4>Modules</h4><a href="../pid/">P&amp;ID tag extraction</a><a href="../gad/">GA drawing cleanup</a><a href="../isometrics/">Piping isometrics</a><a href="../lidar/">Lidar tagging</a><a href="../equipment/">Equipment 3D modelling</a><a href="../3d-from-2d/">3D from 2D</a></div>
       <div><h4>Project phases</h4><a href="../phases/feed/">Front-end engineering</a><a href="../phases/detailed/">Detailed engineering</a><a href="../phases/procurement/">Procurement</a><a href="../phases/construction/">Fabrication &amp; construction</a><a href="../phases/greenfield/">Greenfield projects</a><a href="../phases/brownfield/">Brownfield and revamps</a></div>
-      <div><h4>Company</h4><a href="../platform/">Platform</a><a href="../teams/">Teams</a><a href="../security/">Security</a><a href="../company/">About</a><a href="https://app.cadmium-ai.com">Sign in to Cadmium Studio</a><a href="mailto:hello@cadmium-ai.com">hello@cadmium-ai.com</a><a href="../credits/">Photo credits</a></div>
+      <div><h4>Company</h4><a href="../studio/">Cadmium Studio</a><a href="../teams/">Teams</a><a href="../security/">Security</a><a href="../company/">About</a><a href="https://app.cadmium-ai.com">Sign in to Cadmium Studio</a><a href="mailto:hello@cadmium-ai.com">hello@cadmium-ai.com</a><a href="../credits/">Photo credits</a></div>
     </div>
     <p class="footer-legal">&copy; <span id="year">2026</span> Cadmium &middot; cadmium-ai.com</p>
   </div>
@@ -356,6 +364,7 @@
 
 <script src="../script.js?v=255fac83"></script>
 <script src="../demos/motion.js?v=e766d164"></script>
+<script src="../demos/media.js?v=a9ea4b96"></script>
 <script src="../demos/mocks.js?v=d8d146ad"></script>
 </body>
 </html>

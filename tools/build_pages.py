@@ -808,12 +808,6 @@ page('security', 'Security — Cadmium', 'Cadmium Cloud hosted in your region, y
   </div></section>''')
 
 # ── company ─────────────────────────────────────────────────────────────
-TEAM = [
- ('fariz', 'Fariz Rahman', 'Chief Executive Officer', ['10 years of machine learning engineering', 'Oil and gas, electronics, medical imaging and point clouds', 'Machine learning at Quilter, Activeloop, Weights &amp; Biases and Skymind', 'Open-source contributor to Keras and Deeplearning4j']),
- ('fayaz', 'Fayaz Rahman', 'Chief Technology Officer', ['Machine learning engineering for electronics design automation', 'Automated PCB layout at Quilter', 'Led the open-source team for Deep Lake at Activeloop', 'MS, Computer Science (AI and Data Science)']),
- ('jaseem', 'Muhammed Jaseem', 'Head of Engineering', ['Process and piping engineering', 'Sugar refinery work in Jakarta; brownfield changes from lidar scan data', 'P&amp;IDs and plot plans for biogas plants in India', 'BTech, Chemical Engineering']),
-]
-people = ''.join(f'<article class="person"><img src="{R}assets/team/{k}.jpg" alt="{n}" loading="lazy" /><h3>{n}</h3><span class="mod-k">{r}</span><ul>{"".join(f"<li>{x}</li>" for x in pts)}</ul></article>' for k, n, r, pts in TEAM)
 page('company', 'Company — Cadmium', 'Cadmium builds AI for engineering, so engineers spend their time on engineering.', 'company',
  f'''<section class="sub-hero has-photo" style="background-image:url('{R}assets/photos/flange-weld.jpg')"><div class="wrap">
     <p class="eyebrow">Company</p>
@@ -828,11 +822,6 @@ page('company', 'Company — Cadmium', 'Cadmium builds AI for engineering, so en
       <div class="tenet"><h3>Answers you can check</h3><p>Everything links back to its source, so an engineer can see where each tag, label and part came from.</p></div>
       <div class="tenet"><h3>The engineer signs off</h3><p>Cadmium prepares the registers, sheets and labelled scans. Each is signed off by a qualified engineer, and our tools are built around that review.</p></div>
     </div>
-  </div></section>
-  <section class="band"><div class="wrap">
-    <p class="eyebrow">Who we are</p>
-    <h2>Machine learning, and plant engineering.</h2>
-    <div class="team">{people}</div>
   </div></section>''')
 
 # ── credits ─────────────────────────────────────────────────────────────

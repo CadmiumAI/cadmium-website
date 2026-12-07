@@ -1105,3 +1105,13 @@ h2{font-weight:700;letter-spacing:-.018em}
 .walk--dark .walk-copy a{color:var(--bp-400)}
 .ba-card{margin:0;border-radius:10px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.45)}
 .ba-card .ba{border-radius:0}
+/* Light steps inside the dark walkthrough: a full-width light band behind the step. */
+.walk--dark .walk-step--light{background:var(--ground);box-shadow:0 0 0 100vmax var(--ground);clip-path:inset(0 -100vmax);border-color:var(--rule)}
+.walk--dark .walk-step--light .walk-k{color:var(--ink-3)}
+.walk--dark .walk-step--light .walk-copy h3{color:var(--ink)}
+.walk--dark .walk-step--light .walk-copy p{color:var(--ink-2)}
+.walk--dark .walk-step--light .walk-facts{border-color:var(--rule)}
+.walk--dark .walk-step--light .walk-facts div b{color:var(--ink)}
+.walk--dark .walk-step--light .walk-facts div span{color:var(--ink-3)}
+.walk--dark .walk-step--light .walk-copy a{color:var(--accent)}
+.walk--dark .walk-step--light .ba-card{box-shadow:var(--shadow-2);border:1px solid var(--rule)}

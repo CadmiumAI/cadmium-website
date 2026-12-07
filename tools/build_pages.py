@@ -430,12 +430,12 @@ WALK = [
  ('iso', 'Isometrics', 'Stop redrawing your isometrics.',
   'A project needs hundreds of isometrics, and each one takes hours to clean up after it comes out of AutoCAD. Cadmium takes the 3D piping model to a finished, annotated isometric on your title block, with the bill of materials.',
   [('95%', 'less manual rework per isometric'), ('10 min', 'a sheet, including engineer review'), ('Native DWG', 'real CAD entities, editable')],
-  lambda: bare('iso', 'A 3D piping model turns into its centreline, then into a finished isometric with dimensions, tags and callouts.'),
+  lambda: bare('iso', 'A 3D piping model turns into its centreline, then into a finished isometric with dimensions, tags and callouts.', 'paper'),
   'isometrics/', 'See piping isometrics'),
  ('lidar', 'Lidar scans', 'A lidar scan with every pipe, fitting and valve named.',
   'A scan of an existing plant arrives as millions of unlabelled points. Cadmium separates the piping from the floor, structure and handrails, and names each part: pipe, elbow, tee, reducer, flanged joint, support and valve.',
   [('3D segmentation', 'piping apart from steel and floor'), ('Every valve', 'with its type, size and stem direction'), ('Measured', 'between any two points you pick')],
-  lambda: bare('lidar', 'A lidar scan of a pipe skid, coloured by part. Valves are clicked one by one and each gets a card with its type, size and operator, then the scan opens in Cadmium Studio with the counts.', 'fade'),
+  lambda: bare('lidar', 'A lidar scan of a pipe skid, coloured by part. Valves are clicked one by one and each gets a card with its type, size and operator, then the scan opens in Cadmium Studio with the counts.'),
   'lidar/', 'See lidar tagging'),
 ]
 def walk():
@@ -443,7 +443,8 @@ def walk():
     steps = ''
     for i, (k, t, h, p, facts, media, href, cta) in enumerate(WALK):
         fx = ''.join(f'<div><b>{a}</b><span>{b}</span></div>' for a, b in facts)
-        steps += f'''<article class="walk-step{' flip' if i % 2 else ''}" id="w-{k}">
+        light = ' walk-step--light' if k in ('gad', 'iso') else ''
+        steps += f'''<article class="walk-step{' flip' if i % 2 else ''}{light}" id="w-{k}">
         <div class="walk-copy"><span class="walk-k">Module {i+1} &middot; {MOD[k][2]}</span><h3>{h}</h3><p>{p}</p><div class="walk-facts">{fx}</div><a href="{href}">{cta} &rarr;</a></div>
         <div>{media()}</div>
       </article>'''

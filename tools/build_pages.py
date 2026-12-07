@@ -504,7 +504,7 @@ DEP = '<div class="dep">' + open('tools/deploy_block.html').read() + '</div>'
 SEC_BAND = f'''<section class="band" id="trust">
   <div class="wrap">
     <p class="eyebrow">Deployment and security</p>
-    <h2>Cadmium Cloud, or your own infrastructure.</h2>
+    <h2>Cadmium Cloud, or your own infra.</h2>
     {DEP}
     <a class="btn btn--ghost btn--sm" href="security/" style="margin-top:22px">Read about security</a>
   </div>
@@ -765,14 +765,14 @@ page('teams', 'Teams — Cadmium', 'What Cadmium changes for piping leads, proce
 FAQ = [
  ('Are our drawings sent to ChatGPT, Claude, Gemini or another AI service?', 'No. Cadmium does not use any third-party AI provider. Your drawings are processed by Cadmium&rsquo;s own software, in Cadmium Cloud or in your own environment.'),
  ('Is our data used to train models?', 'No. Your files are used only to produce your results.'),
- ('Where is our data stored?', 'In Cadmium Cloud, drawings and results are stored and processed in India. With your own cloud or data centre, they stay inside your tenancy or your network.'),
+ ('Where is our data stored?', 'In Cadmium Cloud, drawings and results are stored and processed in the region you choose. With your own cloud or data centre, they stay inside your tenancy or your network.'),
  ('Can it run without internet access?', 'Yes. The data-centre edition runs with no internet connection. New versions arrive as an installer that your IT team applies.'),
  ('Who can see a project?', 'Only the engineer who created it, until the owner shares it with named colleagues or with the organisation, to view or to edit.'),
  ('What if someone deletes a file by mistake?', 'In Cadmium Cloud every stored file keeps its earlier versions, and a deleted file can be recovered for 30 days.'),
  ('Will you complete our security questionnaire?', 'Yes. We respond to vendor security reviews and can walk your team through our controls under NDA.'),
 ]
 faq = ''.join(f'<details class="faq"><summary>{q}</summary><p>{a}</p></details>' for q, a in FAQ)
-page('security', 'Security — Cadmium', 'Cadmium Cloud hosted in India, your own cloud account, or your data centre. Encrypted in transit and at rest, no third-party AI, and never used for training.', 'security',
+page('security', 'Security — Cadmium', 'Cadmium Cloud hosted in your region, your own cloud account, or your data centre. Encrypted in transit and at rest, no third-party AI, and never used for training.', 'security',
  f'''<section class="sub-hero has-flow" data-flow><div class="wrap">
     <p class="eyebrow">Security</p>
     <h1>Your client&rsquo;s drawings stay under your control.</h1>
@@ -781,7 +781,7 @@ page('security', 'Security — Cadmium', 'Cadmium Cloud hosted in India, your ow
 
   <section class="band"><div class="wrap">
     <p class="eyebrow">Deployment</p>
-    <h2>Cadmium Cloud, or your own infrastructure.</h2>
+    <h2>Cadmium Cloud, or your own infra.</h2>
     <div class="boundary" data-inview aria-hidden="true"><svg viewBox="0 0 1000 170">
       <rect class="b-zone" x="210" y="14" width="580" height="142" rx="10"/><text x="228" y="38">Your environment</text>
       <g class="b-box"><rect x="256" y="66" width="130" height="58" rx="6"/><text x="321" y="100" text-anchor="middle">Drawings</text></g>

@@ -241,6 +241,10 @@ def clip(name, label, right, alt, cap=''):
     return f'<figure class="viewport viewport--clip"><figcaption class="vp-label"><b>{label}</b><span>{right}</span></figcaption><video data-auto preload="none" muted loop playsinline poster="{R}assets/product/{name}-poster.jpg" aria-label="{alt}"><source src="{R}assets/product/{name}.mp4" type="video/mp4" /></video></figure>{c}'
 
 KNOB = '<span class="ba-knob" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M7 5 2 10l5 5M13 5l5 5-5 5"/></svg></span>'
+def bare(name, alt, kind='dark', poster=True):
+    po = f' poster="{R}assets/product/{name}-poster.jpg"' if poster else ''
+    return f'<figure class="clip-bare clip-bare--{kind}"><video data-auto preload="none" muted loop playsinline{po} aria-label="{alt}"><source src="{R}assets/product/{name}.mp4" type="video/mp4" /></video></figure>'
+
 def ba(before, after, lt, rt, label, right, alt_b, alt_a, start=50, dark=False, cap=''):
     c = f'<p class="vp-cap">{cap}</p>' if cap else ''
     return f'''<figure class="viewport"><figcaption class="vp-label"><b>{label}</b><span>{right}</span></figcaption>
@@ -641,7 +645,7 @@ PARTS = [('Pipe', '#3b82f6'), ('Elbow', '#22d3ee'), ('Tee / branch', '#a3e635'),
 parts = ''.join(f'<span style="--c:{c}">{n}</span>' for n, c in PARTS)
 lidar = f'''{sub_hero('refinery-dusk', 'Lidar tagging', 'A lidar scan with every pipe, fitting and valve named.',
   'A scan of an existing plant arrives as millions of unlabelled points. Cadmium separates the piping from the floor, structure and handrails, and names each part: pipe, elbow, tee, reducer, flanged joint, support and valve.',
-  clip('lidar', 'Lidar tagging', 'Point cloud in &middot; labelled parts out', 'A lidar scan of a pipe skid, coloured by part, with valves clicked one by one and their details shown.'))}
+  bare('lidar', 'A lidar scan of a pipe skid, coloured by part, with valves clicked one by one and their details shown.', 'fade'))}
   {proof_light([('3D segmentation', 'piping separated from floor, structure and handrails'), ('Valve and fitting detection', 'each valve with its type, pipe size and stem direction'), ('Measured in the scan', 'the distance between any two points you pick')])}
   <section class="band"><div class="wrap">
     <p class="eyebrow">What it finds</p>
@@ -682,7 +686,7 @@ gad = f'''{sub_hero('insulation-crew', 'GA drawing cleanup', 'GA drawings, annot
       <div class="walk-copy"><span class="walk-k">From upload to issue</span><h3>Drop in the DGN. Download the DGN.</h3>
         <p>Upload the drawing as your design tool exported it. Cadmium reads the annotation layer, places every label clear of the piping, dimensions and other labels, and draws a leader back to its pipe. Nothing else in the file is touched.</p>
         <ul><li>Every label readable, each with a leader to its pipe</li><li>Duplicates removed, dimensions chained at the matchlines</li><li>Margin entries in your drafter&rsquo;s style</li></ul></div>
-      <div><figure class="viewport viewport--light"><figcaption class="vp-label"><b>GA drawing cleanup</b><span>DGN in &middot; DGN out</span></figcaption><video class="vp-media" data-auto preload="none" muted loop playsinline poster="{R}assets/product/gad-run.jpg" aria-label="A DGN is dropped in, the piled-up labels are shown close up, and the cleaned sheet wipes across."><source src="{R}assets/product/gad-run.mp4" type="video/mp4" /></video></figure></div>
+      <div><figure class="clip-bare clip-bare--card"><video data-auto preload="none" muted loop playsinline poster="{R}assets/product/gad-run.jpg" aria-label="A DGN is dropped in, the piled-up labels are shown close up, and the cleaned sheet wipes across."><source src="{R}assets/product/gad-run.mp4" type="video/mp4" /></video></figure></div>
     </div>
   </div></section>
   <section class="band band--alt"><div class="wrap">

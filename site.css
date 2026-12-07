@@ -1115,3 +1115,60 @@ h2{font-weight:700;letter-spacing:-.018em}
 .walk--dark .walk-step--light .walk-facts div span{color:var(--ink-3)}
 .walk--dark .walk-step--light .walk-copy a{color:var(--accent)}
 .walk--dark .walk-step--light .ba-card{box-shadow:var(--shadow-2);border:1px solid var(--rule)}
+
+/* The P&ID demo section fits one screen below the nav: heading beside its lead,
+   tight padding, and a drawing that scales with the window height. */
+.demo-page#try{padding-block:22px 18px;min-height:calc(100svh - 66px);display:flex;align-items:center;scroll-margin-top:66px}
+.demo-page#try > .wrap{width:100%}
+.try-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:8px 40px;align-items:end}
+.try-head h2{margin:0}
+.try-head .lead{margin:0;font-size:15.5px;line-height:1.55}
+#try .lab{margin-top:14px}
+#try .fineprint{margin-top:8px}
+.pid-main canvas{max-height:max(300px,calc(100svh - 66px - 300px))}
+.pid-note{padding:7px 14px;min-height:0}
+.pid-answer{padding:8px 14px;min-height:0}
+@media (max-width:1000px){.try-head{grid-template-columns:1fr}}
+@media (max-width:900px){.demo-page#try{min-height:0;display:block}.pid-main canvas{max-height:none}}
+.pid-main canvas{max-height:max(220px,calc(100svh - 66px - 310px))}
+/* Studio band on the home page, light. */
+#studio .trust-grid > div{border-color:var(--rule)}
+#studio .trust-grid b{color:var(--ink)}
+#studio .trust-grid span{color:var(--ink-2)}
+#studio .devices .dv-desk{border-color:var(--rule-2);box-shadow:var(--shadow-2)}
+#studio .devices .dv-tab,#studio .devices .dv-phone{box-shadow:0 18px 44px rgba(15,23,42,.28)}
+
+/* Deployment: the deck's cloud cards and its No LLM strip. */
+.dep .dep-clouds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,1.8vw,22px);margin-top:26px}
+.dep .phase{display:flex;flex-direction:column;gap:10px;background:var(--sheet);border:1px solid var(--rule);border-radius:10px;padding:clamp(16px,1.8vw,22px)}
+.dep .phase h3{font-size:20px;margin:0}
+.dep .phase .n{font-family:var(--mono);font-size:11px;color:var(--accent);letter-spacing:.1em;text-transform:uppercase}
+.dep .phase > p{font-size:15px;line-height:1.5;color:var(--ink-2);margin:0}
+.dep .chead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.dep .chead > div:first-child{display:grid;gap:4px}
+.dep .india{display:flex;align-items:center;gap:8px;padding:5px 10px 5px 6px;border:1px solid var(--rule-2);border-radius:8px;background:#fff}
+.dep .india .flag{display:block;width:36px;height:auto;border-radius:2px}
+.dep .india b{font-size:14px;color:var(--ink);white-space:nowrap}
+.dep .provs{display:flex;align-items:center;gap:11px;padding:6px 10px;border:1px solid var(--rule-2);border-radius:8px;background:#fff}
+.dep .provs svg{display:block;width:26px;height:26px}
+.dep .provs.dc{gap:8px;padding:5px 10px 5px 8px}
+.dep .provs.dc b{font-size:14px;color:var(--ink);white-space:nowrap}
+.dep .url{color:var(--accent);font-weight:600}
+.dep .ticks{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:7px}
+.dep .ticks li{position:relative;padding:0 0 0 22px;border:0;font-size:14.5px;line-height:1.45;color:var(--ink-2)}
+.dep .ticks li::before{content:"";position:absolute;left:0;top:.68em;width:12px;height:2px;background:var(--pipe);border:0;transform:none}
+.dep .nollm{display:grid;grid-template-columns:1.5fr 1fr 1fr;align-items:center;gap:26px;margin-top:clamp(14px,1.8vw,22px);padding:clamp(18px,2.2vw,28px);border-radius:10px;background:var(--d-bg);color:var(--d-ink)}
+.dep .nl-main{display:flex;align-items:center;gap:18px}
+.dep .nl-logos{display:flex;gap:8px;flex:none}
+.dep .nl-logos svg{display:block;width:46px;height:46px}
+.dep .nl-text{display:grid;gap:4px}
+.dep .nl-text b{font-size:18px;color:#fff}
+.dep .nl-text span{font-size:14.5px;line-height:1.45;color:var(--d-ink-2)}
+.dep .nl-text .nl-tag{justify-self:start;font:600 10.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#fff;background:#f0563f;padding:5px 8px;border-radius:4px}
+.dep .nl-item{display:flex;align-items:center;gap:14px;border-left:1px solid var(--d-line-2);padding-left:20px}
+.dep .nl-ic{display:block;flex:none;width:46px;height:46px}
+.dep .stat b{display:block;font-size:18px;color:#fff;line-height:1.25;letter-spacing:0}
+.dep .stat span{display:block;font-family:inherit;font-size:14.5px;line-height:1.45;letter-spacing:0;text-transform:none;color:var(--d-ink-2);margin-top:2px}
+@media (max-width:980px){.dep .dep-clouds{grid-template-columns:1fr}.dep .nollm{grid-template-columns:1fr}.dep .nl-item{border-left:0;padding-left:0;border-top:1px solid var(--d-line-2);padding-top:16px}}
+@media (max-width:560px){.dep .nl-main{flex-direction:column;align-items:flex-start}}
+.dep .url{white-space:nowrap}

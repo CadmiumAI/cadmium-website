@@ -118,7 +118,7 @@ def nav(root, cur):
       <b>Cadmium</b>
     </a>
     <nav class="nav-links" id="navLinks" aria-label="Main">
-      <a class="nav-app-m" href="https://app.cadmium-ai.com"><svg class="nav-app-ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><path d="M1.5 5.5h13M6 5.5v8"/></svg>Sign in to Cadmium Studio</a>
+      <a class="nav-app-m" href="https://app.cadmium-ai.com"><svg class="nav-app-ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><path d="M1.5 5.5h13M6 5.5v8"/></svg>Cadmium Studio</a>
       {drop('Modules', root, mods, 'x', cur)}
       {link('studio/', 'Studio', 'studio')}
       {drop('Project phases', root, sol, 'x', cur)}
@@ -129,7 +129,7 @@ def nav(root, cur):
       <button class="icon-btn nav-burger" id="navToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
-      <a class="btn btn--ghost btn--sm nav-app" href="https://app.cadmium-ai.com" title="Cadmium Studio: sign in"><svg class="nav-app-ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><path d="M1.5 5.5h13M6 5.5v8"/></svg><span class="nav-app-t">Sign in</span></a>
+      <a class="btn btn--ghost btn--sm nav-app" href="https://app.cadmium-ai.com" title="Cadmium Studio: sign in"><svg class="nav-app-ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><path d="M1.5 5.5h13M6 5.5v8"/></svg><span class="nav-app-t"><span class="nav-app-co">Cadmium </span>Studio</span></a>
       <a class="btn btn--primary btn--sm" href="#contact">Start a pilot</a>
     </div>
   </div>
@@ -454,7 +454,7 @@ def walk():
   <div class="wrap">{steps}</div>
 </section>'''
 
-STUDIO_BAND = f'''<section class="band band--dark has-flow" id="studio" data-flow>
+STUDIO_BAND = f'''<section class="band band--alt" id="studio">
   <div class="wrap studio-grid">
     <div>
       <p class="eyebrow">Cadmium Studio</p>
@@ -466,7 +466,7 @@ STUDIO_BAND = f'''<section class="band band--dark has-flow" id="studio" data-flo
         <div><b>Tablet and phone</b><span>The same drawings and registers open on site, with no CAD licence.</span></div>
         <div><b>The engineer signs off</b><span>Cadmium prepares the work. A qualified engineer signs off each result.</span></div>
       </div>
-      <div class="hq-actions" style="margin-top:28px"><a class="btn btn--on-dark btn--sm" href="studio/">Tour Cadmium Studio</a><a class="btn btn--line-dark btn--sm" href="https://app.cadmium-ai.com">Sign in</a></div>
+      <div class="hq-actions" style="margin-top:28px"><a class="btn btn--primary btn--sm" href="studio/">Tour Cadmium Studio</a><a class="btn btn--ghost btn--sm" href="https://app.cadmium-ai.com">Open Cadmium Studio</a></div>
     </div>
     <div class="devices" aria-label="Cadmium Studio on a desktop, a tablet and a phone">
       <div class="dv-desk"><img src="assets/product/studio-3d.jpg" width="1800" height="1125" alt="Cadmium Studio in a desktop browser, showing a 3D piping model with its properties." loading="lazy" /></div>
@@ -500,17 +500,13 @@ YOURS_BAND = f'''<section class="band band--alt" id="yours">
   </div>
 </section>'''
 
-SEC_BAND = '''<section class="band band--dark has-flow" id="trust" data-flow>
+DEP = '<div class="dep">' + open('tools/deploy_block.html').read() + '</div>'
+SEC_BAND = f'''<section class="band" id="trust">
   <div class="wrap">
     <p class="eyebrow">Deployment and security</p>
     <h2>Cadmium Cloud, or your own infrastructure.</h2>
-    <div class="trust-grid">
-      <div><b>Cadmium Cloud</b><span>hosted in India, nothing to install</span></div>
-      <div><b>Your cloud</b><span>your AWS, Azure or Google Cloud account</span></div>
-      <div><b>Your data centre</b><span>on a server inside your network, offline</span></div>
-      <div><b>No third-party AI</b><span>drawings never go to an outside AI service</span></div>
-    </div>
-    <a class="btn btn--line-dark btn--sm" href="security/" style="margin-top:22px">Read about security</a>
+    {DEP}
+    <a class="btn btn--ghost btn--sm" href="security/" style="margin-top:22px">Read about security</a>
   </div>
 </section>'''
 
@@ -782,14 +778,7 @@ page('security', 'Security — Cadmium', 'Cadmium Cloud hosted in India, your ow
     <h1>Your client&rsquo;s drawings stay under your control.</h1>
     <p class="lead lead--wide">EPC projects run under strict confidentiality terms. Cadmium runs where your contract says it must: in Cadmium Cloud, in your own cloud account, or on a server inside your network.</p>
   </div></section>
-  <section class="band band--dark"><div class="wrap">
-    <div class="trust-grid">
-      <div><b>No third-party AI</b><span>never sent to an outside AI service</span></div>
-      <div><b>Never used for training</b><span>only used to produce your results</span></div>
-      <div><b>Not shared</b><span>no other customer sees your drawings</span></div>
-      <div><b>TLS and AES-256</b><span>encrypted in transit and at rest</span></div>
-    </div>
-  </div></section>
+
   <section class="band"><div class="wrap">
     <p class="eyebrow">Deployment</p>
     <h2>Cadmium Cloud, or your own infrastructure.</h2>
@@ -801,11 +790,7 @@ page('security', 'Security — Cadmium', 'Cadmium Cloud hosted in India, your ow
       <path class="b-flow" d="M386 95H436M566 95H616"/>
       <path class="b-block" d="M790 95H880"/><path class="b-x" d="M806 83l24 24M830 83l-24 24"/><text x="890" y="100">Nothing leaves</text>
     </svg></div>
-    <div class="tenets">
-      <div class="tenet"><p class="mod-k">SaaS</p><h3>Cadmium Cloud</h3><p>We host it, in India. Your team signs in at app.cadmium-ai.com. Nothing for your IT team to install or keep up to date. Every stored file keeps its earlier versions, and a deleted file can be recovered for 30 days.</p></div>
-      <div class="tenet"><p class="mod-k">BYOC</p><h3>Your cloud</h3><p>The same software, running in your own AWS, Azure or Google Cloud account. Drawings and results stay inside your tenancy, under your own network and access rules. New versions arrive as releases that your team applies.</p></div>
-      <div class="tenet"><p class="mod-k">On-premises</p><h3>Your data centre</h3><p>The same software, installed on a server inside your network. It runs with no internet connection, staff sign in with their company accounts, and drawings never leave your network.</p></div>
-    </div>
+    {DEP}
   </div></section>
   <section class="band band--alt"><div class="wrap">
     <p class="eyebrow">Access</p>

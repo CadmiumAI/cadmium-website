@@ -585,7 +585,7 @@ for k, p in PHASES.items():
     page(f'phases/{k}', f'{title} — Cadmium', p['lead'], k, body)
 
 # ── Cadmium Studio ──────────────────────────────────────────────────────
-STUDIO_SHOTS = [('pnid', 'P&amp;ID registers', 'product/studio-pnid.jpg', 'Feed preparation P&amp;ID', 'Line list beside the sheet'),
+STUDIO_SHOTS = [('pnid', 'P&amp;ID registers', 'product/studio-pnid.jpg', 'Feed storage P&amp;ID', 'Line list beside the sheet'),
                 ('gad', 'GA drawing', 'product/studio-gad.jpg', 'GA-PLAN-06', 'Cleaned, ready to download'),
                 ('iso', 'Isometric', 'product/studio-iso.jpg', 'DM water section', 'Isometric on the title block'),
                 ('3d', '3D model', 'product/studio-3d.jpg', 'Carbonation system piping', 'The model the isometrics come from')]
